@@ -1,0 +1,38 @@
+.permissions-page .filter-panel {
+  margin-bottom: var(--spacing-xl);
+}
+
+.permissions-page__section {
+  margin-bottom: var(--spacing-xl);
+}
+
+.permissions-page__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--spacing-md);
+}
+
+.permissions-page__header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.permissions-page__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+@media (max-width: 640px) {
+  .permissions-page__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .permissions-page__actions .um-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,57 @@
+.config-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.config-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-background);
+}
+
+.config-panel__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 4px;
+}
+
+.config-panel__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.config-panel__status {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.config-panel__status--connected {
+  background-color: var(--color-success-light);
+  color: #065f46;
+}
+
+.config-panel__status--disconnected {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.config-panel__status--warning {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.config-panel__body {
+  padding: var(--spacing-lg);
+}

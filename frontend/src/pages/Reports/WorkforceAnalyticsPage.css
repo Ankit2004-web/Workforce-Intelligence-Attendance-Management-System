@@ -1,0 +1,7 @@
+.workforce-analytics-page .filter-panel {
+  margin-bottom: var(--spacing-lg);
+}
+
+.workforce-analytics-page .kpi-section__title {
+  font-size: var(--font-size-xl);
+}

@@ -1,0 +1,16 @@
+module.exports = {
+  'search.placeholder': 'পৃষ্ঠা, কর্মচারী, ছুটি, রিপোর্ট অনুসন্ধান করুন…',
+  'search.aria': 'অ্যাপ্লিকেশন অনুসন্ধান করুন',
+  'search.finding': 'সেরা মিল খোঁজা হচ্ছে…',
+  'search.failed': 'অনুসন্ধান ব্যর্থ হয়েছে।',
+  'search.noMatch': '"{query}" এর জন্য কোনো মিল নেই',
+  'search.bestMatch': 'সেরা মিল',
+  'search.pressEnter': 'খুলতে Enter চাপুন বা ক্লিক করুন',
+  'search.admin': 'প্রশাসন',
+  'search.adminUsers': 'ব্যবহারকারী',
+  'search.adminUsersDesc': 'ব্যবহারকারী অ্যাকাউন্ট ও অ্যাক্সেস পরিচালনা করুন',
+  'search.adminRoles': 'ভূমিকা',
+  'search.adminRolesDesc': 'ভূমিকা ও নিয়োগ কনফিগার করুন',
+  'search.adminPermissions': 'অনুমতি',
+  'search.adminPermissionsDesc': 'RBAC ম্যাট্রিক্স ও অ্যাক্সেস নিয়ন্ত্রণ',
+};

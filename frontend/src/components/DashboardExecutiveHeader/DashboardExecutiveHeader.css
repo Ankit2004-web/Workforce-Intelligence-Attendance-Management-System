@@ -1,0 +1,111 @@
+.exec-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  max-height: 90px;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.exec-header__primary {
+  min-width: 0;
+}
+
+.exec-header__title {
+  font-size: clamp(1.25rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.exec-header__greeting {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+  line-height: 1.3;
+}
+
+.exec-header__date {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin: 2px 0 0;
+  display: block;
+}
+
+.exec-header__meta {
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.exec-header__status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.exec-header__status-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.exec-header__status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+}
+
+.exec-header__status-badge--healthy {
+  color: var(--color-success-text);
+  background-color: var(--color-success-light);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.exec-header__status-badge--warning {
+  color: var(--color-warning-text);
+  background-color: var(--color-warning-light);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.exec-header__status-badge--down {
+  color: var(--color-danger-text);
+  background-color: var(--color-danger-light);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.exec-header__sync {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .exec-header {
+    flex-direction: column;
+    max-height: none;
+    align-items: flex-start;
+  }
+
+  .exec-header__meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .exec-header__title {
+    font-size: 1.375rem;
+  }
+}

@@ -1,0 +1,15 @@
+module.exports = {
+  'export.csv': "CSV ஏற்றுமதி",
+  'export.excel': "Excel ஏற்றுமதி",
+  'export.exportButton': "{format} ஏற்றுமதி",
+  'export.fileName': "File Name",
+  'export.format': "Format ஏற்றுமதி",
+  'export.formatCsv': "CSV (.csv)",
+  'export.formatExcel': "Excel (.xlsx)",
+  'export.formatPdf': "PDF (.pdf)",
+  'export.generateReport': "Generate Report",
+  'export.generating': "Generating…",
+  'export.modalTitle': "Report ஏற்றுமதி",
+  'export.pdf': "PDF ஏற்றுமதி",
+  'export.reportType': "Report Type",
+};

@@ -1,0 +1,73 @@
+.system-settings-page__tabs {
+  flex-wrap: wrap;
+}
+
+.system-settings-page__toggle-section {
+  margin-top: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.system-settings-page__frequency {
+  margin-top: var(--spacing-lg);
+  max-width: 320px;
+}
+
+.system-settings-page .integration-card {
+  margin-bottom: var(--spacing-lg);
+}
+
+.system-settings-page .integration-card .config-panel {
+  margin-top: var(--spacing-md);
+  border: none;
+  box-shadow: none;
+}
+
+.system-settings-page .integration-card .config-panel__header {
+  background: transparent;
+  border-bottom: none;
+  padding: 0 0 var(--spacing-md);
+}
+
+.system-settings-page .integration-card .config-panel__body {
+  padding: 0;
+}
+
+.system-settings-page__leave-rules {
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.system-settings-page__rules-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--spacing-xs);
+}
+
+.system-settings-page__rules-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-md);
+}
+
+.system-settings-page__rules-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.system-settings-page__rules-table th,
+.system-settings-page__rules-table td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: var(--font-size-sm);
+}
+
+.system-settings-page__rules-input {
+  max-width: 120px;
+}
+
+.employee-dashboard__leave-alert {
+  margin-bottom: var(--spacing-md);
+}

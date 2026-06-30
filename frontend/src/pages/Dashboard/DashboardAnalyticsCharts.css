@@ -1,0 +1,7 @@
+.dashboard-analytics {
+  display: contents;
+}
+
+.dashboard-analytics__empty {
+  min-height: 200px;
+}

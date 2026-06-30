@@ -1,0 +1,79 @@
+.attendance-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-fast);
+}
+
+.attendance-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.attendance-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.attendance-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.attendance-card--primary .attendance-card__icon {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.attendance-card--success .attendance-card__icon {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.attendance-card--warning .attendance-card__icon {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.attendance-card--accent .attendance-card__icon {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.attendance-card--status {
+  align-items: center;
+}
+
+.attendance-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.attendance-card__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.attendance-card__value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-tight);
+}
+
+.attendance-card__subtext {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

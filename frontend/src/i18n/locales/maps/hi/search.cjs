@@ -1,0 +1,16 @@
+module.exports = {
+  'search.admin': "प्रशासन",
+  'search.adminPermissions': "Permissions",
+  'search.adminPermissionsDesc': "RBAC matrix and access control",
+  'search.adminRoles': "Roles",
+  'search.adminRolesDesc': "Configure roles and assignments",
+  'search.adminUsers': "Users",
+  'search.adminUsersDesc': "Manage user accounts and access",
+  'search.aria': "खोजें the application",
+  'search.bestMatch': "Best match",
+  'search.failed': "खोजें failed.",
+  'search.finding': "Finding best match...",
+  'search.noMatch': "नहीं match for \"{query}\"",
+  'search.placeholder': "खोजें pages, कर्मचारी, leave, reports...",
+  'search.pressEnter': "Press Enter or click to open",
+};

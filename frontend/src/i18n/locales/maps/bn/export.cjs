@@ -1,0 +1,15 @@
+module.exports = {
+  'export.generateReport': 'রিপোর্ট তৈরি করুন',
+  'export.generating': 'তৈরি হচ্ছে…',
+  'export.excel': 'এক্সেল রপ্তানি',
+  'export.pdf': 'পিডিএফ রপ্তানি',
+  'export.csv': 'সিএসভি রপ্তানি',
+  'export.modalTitle': 'রিপোর্ট রপ্তানি',
+  'export.format': 'রপ্তানি ফরম্যাট',
+  'export.formatExcel': 'এক্সেল (.xlsx)',
+  'export.formatPdf': 'পিডিএফ (.pdf)',
+  'export.formatCsv': 'সিএসভি (.csv)',
+  'export.fileName': 'ফাইলের নাম',
+  'export.reportType': 'রিপোর্টের ধরন',
+  'export.exportButton': '{format} রপ্তানি করুন',
+};

@@ -1,0 +1,7 @@
+.users-page .filter-panel {
+  margin-bottom: var(--spacing-lg);
+}
+
+.users-page .user-table {
+  margin-bottom: var(--spacing-xl);
+}

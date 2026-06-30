@@ -1,0 +1,49 @@
+.attendance-approval-page__table-wrap {
+  min-width: 0;
+}
+
+.attendance-approval-page__table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+}
+
+.attendance-approval-page__table-header .att-card__title {
+  margin-bottom: 0;
+}
+
+.attendance-approval-page__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.attendance-approval-page__employee {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.attendance-approval-page__name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.attendance-approval-page__code {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.attendance-approval-page__change {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  max-width: 240px;
+  display: block;
+}
+
+@media (max-width: 1280px) {
+  .attendance-approval-page__change {
+    max-width: none;
+  }
+}

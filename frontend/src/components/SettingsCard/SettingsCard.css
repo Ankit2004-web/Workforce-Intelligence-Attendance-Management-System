@@ -1,0 +1,33 @@
+.settings-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.settings-card__header {
+  padding: var(--spacing-lg) var(--spacing-lg) 0;
+}
+
+.settings-card__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-xs);
+}
+
+.settings-card__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--spacing-md);
+  line-height: 1.5;
+}
+
+.settings-card__body {
+  padding: var(--spacing-lg);
+}
+
+.settings-card__header + .settings-card__body {
+  padding-top: var(--spacing-md);
+}

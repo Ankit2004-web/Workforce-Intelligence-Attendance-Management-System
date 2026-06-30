@@ -1,0 +1,16 @@
+export default {
+  'search.placeholder': 'Search pages, employees, leave, reports...',
+  'search.aria': 'Search the application',
+  'search.finding': 'Finding best match...',
+  'search.failed': 'Search failed.',
+  'search.noMatch': 'No match for "{query}"',
+  'search.bestMatch': 'Best match',
+  'search.pressEnter': 'Press Enter or click to open',
+  'search.admin': 'Administration',
+  'search.adminUsers': 'Users',
+  'search.adminUsersDesc': 'Manage user accounts and access',
+  'search.adminRoles': 'Roles',
+  'search.adminRolesDesc': 'Configure roles and assignments',
+  'search.adminPermissions': 'Permissions',
+  'search.adminPermissionsDesc': 'RBAC matrix and access control',
+};

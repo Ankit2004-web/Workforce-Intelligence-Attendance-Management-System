@@ -1,0 +1,58 @@
+.att-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.att-status-badge--md {
+  font-size: var(--font-size-xs);
+}
+
+.att-status-badge--lg {
+  font-size: var(--font-size-sm);
+  padding: 6px 14px;
+}
+
+.att-status-badge--present {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.att-status-badge--late {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.att-status-badge--absent {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.att-status-badge--half-day {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.att-status-badge--pending {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.att-status-badge--approved {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.att-status-badge--rejected {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.att-status-badge--neutral {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}

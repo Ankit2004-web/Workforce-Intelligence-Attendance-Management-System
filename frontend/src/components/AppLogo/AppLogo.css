@@ -1,0 +1,25 @@
+.app-logo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.app-logo--sm {
+  width: 36px;
+  height: 36px;
+}
+
+.app-logo--md {
+  width: 44px;
+  height: 44px;
+}
+
+.app-logo--auth {
+  width: 44px;
+  height: 44px;
+}
+
+.app-logo--lg {
+  width: 64px;
+  height: 64px;
+}

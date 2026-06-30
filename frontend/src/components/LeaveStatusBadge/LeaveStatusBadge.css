@@ -1,0 +1,47 @@
+.leave-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.leave-status-badge--md {
+  font-size: var(--font-size-xs);
+}
+
+.leave-status-badge--lg {
+  font-size: var(--font-size-sm);
+  padding: 6px 14px;
+}
+
+.leave-status-badge--pending {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.leave-status-badge--approved {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.leave-status-badge--rejected {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.leave-status-badge--cancelled {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}
+
+.leave-status-badge--escalated {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.leave-status-badge--neutral {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}

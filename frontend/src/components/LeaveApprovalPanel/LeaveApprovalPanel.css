@@ -1,0 +1,208 @@
+.leave-approval-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.leave-approval-panel--empty {
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.leave-approval-panel--empty svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.35;
+}
+
+.leave-approval-panel--empty p {
+  font-size: var(--font-size-sm);
+}
+
+.leave-approval-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.leave-approval-panel__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.leave-approval-panel__section-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.leave-approval-panel__fields {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+
+.leave-approval-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leave-approval-panel__field--full {
+  grid-column: span 2;
+}
+
+.leave-approval-panel__field dt {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.leave-approval-panel__field dd {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.leave-approval-panel__highlight {
+  color: var(--color-primary) !important;
+}
+
+.leave-approval-panel__balance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+}
+
+.leave-approval-panel__balance-item {
+  text-align: center;
+  padding: var(--spacing-md);
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.leave-approval-panel__balance-value {
+  display: block;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.leave-approval-panel__balance-value--warn {
+  color: var(--color-warning);
+}
+
+.leave-approval-panel__balance-value--success {
+  color: var(--color-success);
+}
+
+.leave-approval-panel__balance-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  display: block;
+}
+
+.leave-approval-panel__applied {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.leave-approval-panel__note {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.leave-approval-panel__note--reject {
+  background-color: var(--color-danger-light);
+  color: #991b1b;
+}
+
+.leave-approval-panel__note--escalate {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.leave-approval-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.leave-approval-panel__btn {
+  flex: 1;
+  min-width: 100px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.leave-approval-panel__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.leave-approval-panel__btn--approve {
+  background-color: var(--color-success);
+  color: var(--color-text-inverse);
+}
+
+.leave-approval-panel__btn--approve:hover:not(:disabled) {
+  background-color: #0b8a5e;
+}
+
+.leave-approval-panel__btn--reject {
+  background-color: var(--color-surface);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.leave-approval-panel__btn--reject:hover:not(:disabled) {
+  background-color: var(--color-danger-light);
+}
+
+.leave-approval-panel__btn--escalate {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.leave-approval-panel__btn--escalate:hover:not(:disabled) {
+  background-color: #6d28d9;
+}
+
+@media (max-width: 640px) {
+  .leave-approval-panel__fields,
+  .leave-approval-panel__balance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-approval-panel__field--full {
+    grid-column: span 1;
+  }
+
+  .leave-approval-panel__actions {
+    flex-direction: column;
+  }
+}

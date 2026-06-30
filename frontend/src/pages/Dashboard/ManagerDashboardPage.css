@@ -1,0 +1,52 @@
+.manager-dashboard .dash-queue {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.manager-dashboard__reports {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.manager-dashboard__report-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 0.75rem;
+  background: var(--color-surface, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.manager-dashboard__report-item:hover {
+  border-color: var(--color-primary, #2563eb);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+
+.manager-dashboard__report-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.manager-dashboard__report-label {
+  font-weight: 600;
+  color: var(--color-text, #0f172a);
+}
+
+.manager-dashboard__report-detail {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #64748b);
+}
+
+.manager-dashboard__report-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary, #2563eb);
+}

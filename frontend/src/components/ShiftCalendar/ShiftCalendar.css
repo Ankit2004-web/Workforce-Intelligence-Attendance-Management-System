@@ -1,0 +1,261 @@
+.shift-calendar {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 6%), 0 4px 16px rgb(15 23 42 / 4%);
+  transition: box-shadow 200ms ease;
+}
+
+.shift-calendar:hover {
+  box-shadow: 0 2px 6px rgb(15 23 42 / 8%), 0 8px 24px rgb(15 23 42 / 6%);
+}
+
+.shift-calendar__header-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: linear-gradient(180deg, var(--color-background) 0%, var(--color-surface) 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shift-calendar__weekday {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.shift-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.shift-calendar--month .shift-calendar__grid {
+  min-height: 520px;
+}
+
+.shift-calendar--week .shift-calendar__grid {
+  min-height: 220px;
+}
+
+.shift-calendar__cell {
+  position: relative;
+  min-height: 108px;
+  padding: var(--spacing-sm);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  outline: none;
+}
+
+.shift-calendar--week .shift-calendar__cell {
+  min-height: 180px;
+}
+
+.shift-calendar__cell:nth-child(7n) {
+  border-right: none;
+}
+
+.shift-calendar__cell--empty {
+  background-color: var(--color-background);
+  min-height: 80px;
+}
+
+.shift-calendar__cell--today {
+  background-color: rgb(37 99 235 / 6%);
+  border: 2px solid var(--color-primary);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 8%);
+  z-index: 1;
+}
+
+.shift-calendar__cell--hovered,
+.shift-calendar__cell:focus-visible {
+  background-color: var(--color-surface-hover);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 12%);
+  z-index: 3;
+}
+
+.shift-calendar__cell--highlight {
+  box-shadow: inset 0 0 0 2px rgb(245 158 11 / 45%);
+}
+
+.shift-calendar__cell--holiday {
+  background-color: rgb(239 68 68 / 4%);
+}
+
+.shift-calendar__cell-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: var(--spacing-xs);
+}
+
+.shift-calendar__day-num {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.shift-calendar__cell--today .shift-calendar__day-num {
+  color: var(--color-primary);
+}
+
+.shift-calendar__today-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.shift-calendar__holiday-marker {
+  margin-left: auto;
+  color: #ef4444;
+  font-size: var(--font-size-xs);
+}
+
+.shift-calendar__shifts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shift-calendar__no-data {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.shift-calendar__more {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  font-size: 10px;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.shift-calendar__tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  min-width: 210px;
+  max-width: 260px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-xs);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 12%), 0 2px 8px rgb(15 23 42 / 6%);
+  z-index: 20;
+  pointer-events: none;
+  animation: shiftTooltipIn 180ms ease forwards;
+}
+
+@keyframes shiftTooltipIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.shift-calendar__tooltip-date {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shift-calendar__tooltip-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shift-calendar__tooltip-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+}
+
+.shift-calendar__tooltip-conflict {
+  color: #991b1b;
+  font-weight: var(--font-weight-medium);
+}
+
+.shift-calendar__tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.shift-calendar__tooltip-dot--morning { background-color: #2563eb; }
+.shift-calendar__tooltip-dot--evening { background-color: #f59e0b; }
+.shift-calendar__tooltip-dot--night { background-color: #7c3aed; }
+.shift-calendar__tooltip-dot--general { background-color: #10b981; }
+.shift-calendar__tooltip-dot--leave { background-color: #eab308; }
+.shift-calendar__tooltip-dot--holiday { background-color: #ef4444; }
+.shift-calendar__tooltip-dot--conflict { background-color: #991b1b; }
+
+@media (max-width: 768px) {
+  .shift-calendar {
+    overflow-x: auto;
+  }
+
+  .shift-calendar__header-row,
+  .shift-calendar__grid {
+    min-width: 640px;
+  }
+
+  .shift-calendar__cell {
+    min-height: 88px;
+    padding: 4px;
+  }
+
+  .shift-calendar--week .shift-calendar__cell {
+    min-height: 140px;
+  }
+
+  .shift-calendar__today-badge {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+}
+
+@media print {
+  .shift-calendar {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+
+  .shift-calendar__tooltip {
+    display: none;
+  }
+}

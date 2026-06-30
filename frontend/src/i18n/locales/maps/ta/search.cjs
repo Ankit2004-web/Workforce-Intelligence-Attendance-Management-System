@@ -1,0 +1,16 @@
+module.exports = {
+  'search.admin': "நிர்வாகம்",
+  'search.adminPermissions': "Permissions",
+  'search.adminPermissionsDesc': "RBAC matrix and access control",
+  'search.adminRoles': "Roles",
+  'search.adminRolesDesc': "Configure roles and assignments",
+  'search.adminUsers': "Users",
+  'search.adminUsersDesc': "Manage user accounts and access",
+  'search.aria': "தேடு the application",
+  'search.bestMatch': "Best match",
+  'search.failed': "தேடு failed.",
+  'search.finding': "Finding best match...",
+  'search.noMatch': "இல்லை match for \"{query}\"",
+  'search.placeholder': "தேடு pages, ஊழியர்கள், leave, reports...",
+  'search.pressEnter': "Press Enter or click to open",
+};

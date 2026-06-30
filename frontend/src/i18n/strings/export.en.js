@@ -1,0 +1,15 @@
+export default {
+  'export.generateReport': 'Generate Report',
+  'export.generating': 'Generating…',
+  'export.excel': 'Export Excel',
+  'export.pdf': 'Export PDF',
+  'export.csv': 'Export CSV',
+  'export.modalTitle': 'Export Report',
+  'export.format': 'Export Format',
+  'export.formatExcel': 'Excel (.xlsx)',
+  'export.formatPdf': 'PDF (.pdf)',
+  'export.formatCsv': 'CSV (.csv)',
+  'export.fileName': 'File Name',
+  'export.reportType': 'Report Type',
+  'export.exportButton': 'Export {format}',
+};

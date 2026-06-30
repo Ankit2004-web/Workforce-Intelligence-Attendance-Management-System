@@ -1,0 +1,108 @@
+.um-form-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+}
+
+.um-form-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+}
+
+.um-form-modal__dialog {
+  position: relative;
+  width: 100%;
+  max-width: min(560px, calc(100vw - var(--spacing-xl)));
+  max-height: min(90dvh, 800px);
+  overflow-y: auto;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: var(--spacing-lg);
+}
+
+.um-form-modal__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--spacing-lg);
+}
+
+.um-form-modal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.um-form-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.um-form-modal__field--full {
+  grid-column: 1 / -1;
+}
+
+.um-form-modal__field input,
+.um-form-modal__field select {
+  height: 38px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.um-form-modal__field input:focus,
+.um-form-modal__field select:focus,
+.um-form-modal__field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.um-form-modal__grid--single {
+  grid-template-columns: 1fr;
+}
+
+.um-form-modal__textarea {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  resize: vertical;
+}
+
+.um-form-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+@media (max-width: 640px) {
+  .um-form-modal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .um-form-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .um-form-modal__actions .um-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

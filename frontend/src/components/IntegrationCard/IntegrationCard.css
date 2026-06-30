@@ -1,0 +1,100 @@
+.integration-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.integration-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.integration-card__brand {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: flex-start;
+}
+
+.integration-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.integration-card__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.integration-card__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 4px;
+}
+
+.integration-card__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.integration-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.integration-card__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.integration-card__status--connected {
+  background-color: var(--color-success-light);
+  color: #065f46;
+}
+
+.integration-card__status--connected .integration-card__status-dot {
+  background-color: var(--color-success);
+}
+
+.integration-card__status--disconnected {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.integration-card__status--disconnected .integration-card__status-dot {
+  background-color: #94a3b8;
+}
+
+.integration-card__body {
+  padding: var(--spacing-lg);
+}
+
+.integration-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-background);
+}

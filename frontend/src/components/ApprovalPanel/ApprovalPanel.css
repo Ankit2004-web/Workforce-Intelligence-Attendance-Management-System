@@ -1,0 +1,182 @@
+.approval-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.approval-panel--empty {
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: var(--color-text-muted);
+  text-align: center;
+  gap: var(--spacing-md);
+}
+
+.approval-panel--empty svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.35;
+}
+
+.approval-panel--empty p {
+  font-size: var(--font-size-sm);
+}
+
+.approval-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.approval-panel__title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.approval-panel__section-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.approval-panel__fields {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+
+.approval-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.approval-panel__field--full {
+  grid-column: span 2;
+}
+
+.approval-panel__field dt {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.approval-panel__field dd {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.approval-panel__highlight {
+  color: var(--color-primary) !important;
+}
+
+.approval-panel__record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-sm);
+}
+
+.approval-panel__record-item {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.approval-panel__record-label {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+
+.approval-panel__record-value {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.approval-panel__submitted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-sm);
+}
+
+.approval-panel__reject-note {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-danger-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: #991b1b;
+}
+
+.approval-panel__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.approval-panel__btn {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.approval-panel__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.approval-panel__btn--approve {
+  background-color: var(--color-success);
+  color: var(--color-text-inverse);
+}
+
+.approval-panel__btn--approve:hover:not(:disabled) {
+  background-color: #0b8a5e;
+}
+
+.approval-panel__btn--reject {
+  background-color: var(--color-surface);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.approval-panel__btn--reject:hover:not(:disabled) {
+  background-color: var(--color-danger-light);
+}
+
+.approval-panel__error {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+  .approval-panel__fields,
+  .approval-panel__record-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .approval-panel__field--full {
+    grid-column: span 1;
+  }
+}

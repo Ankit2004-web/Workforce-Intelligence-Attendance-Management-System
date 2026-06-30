@@ -1,0 +1,93 @@
+.shift-assignment-table {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.shift-assignment-table__wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shift-assignment-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.shift-assignment-table__table thead {
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shift-assignment-table__table th {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.shift-assignment-table__table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  color: var(--color-text-primary);
+}
+
+.shift-assignment-table__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.shift-assignment-table__table tbody tr:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.shift-assignment-table__row--changed {
+  background-color: var(--color-primary-light) !important;
+}
+
+.shift-assignment-table__row--preview {
+  opacity: 0.85;
+}
+
+.shift-assignment-table__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.shift-assignment-table__current {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.shift-assignment-table__select {
+  width: 100%;
+  min-width: 160px;
+  height: 36px;
+  padding: 0 var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.shift-assignment-table__select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.shift-assignment-table--empty {
+  padding: var(--spacing-2xl);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

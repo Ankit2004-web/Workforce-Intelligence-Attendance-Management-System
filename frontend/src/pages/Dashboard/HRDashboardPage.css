@@ -1,0 +1,13 @@
+.hr-dashboard__dept-chart .dash-bar-chart__label {
+  font-size: 10px;
+}
+
+.hr-dashboard .dash-heatmap__cell {
+  font-size: 9px;
+}
+
+@media (max-width: 768px) {
+  .hr-dashboard__dept-chart {
+    height: 140px;
+  }
+}

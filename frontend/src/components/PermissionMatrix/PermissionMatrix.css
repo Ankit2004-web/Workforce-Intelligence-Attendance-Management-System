@@ -1,0 +1,137 @@
+.permission-matrix {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.permission-matrix__wrapper {
+  overflow-x: auto;
+}
+
+.permission-matrix__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.permission-matrix__corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 200px;
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.permission-matrix__role-header {
+  padding: var(--spacing-md);
+  text-align: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  min-width: 90px;
+}
+
+.permission-matrix__role-name {
+  display: block;
+  white-space: nowrap;
+}
+
+.permission-matrix__module-cell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  border-right: 1px solid var(--color-border);
+}
+
+.permission-matrix__module-start .permission-matrix__module-cell {
+  border-top: 2px solid var(--color-border);
+  padding-top: var(--spacing-md);
+}
+
+.permission-matrix__module-name {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  margin-bottom: 2px;
+}
+
+.permission-matrix__action-name {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.permission-matrix__cell {
+  text-align: center;
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+}
+
+.permission-matrix__module-start .permission-matrix__cell {
+  border-top: 2px solid var(--color-border);
+}
+
+.permission-matrix__checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.permission-matrix__checkbox input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.permission-matrix__checkmark {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.permission-matrix__checkbox--checked .permission-matrix__checkmark {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.permission-matrix__checkmark svg {
+  width: 14px;
+  height: 14px;
+  color: white;
+}
+
+.permission-matrix__checkbox:hover:not(:has(input:disabled)) .permission-matrix__checkmark {
+  border-color: var(--color-primary);
+}
+
+.permission-matrix__checkbox:has(input:disabled) {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.permission-matrix--compact .permission-matrix__role-header {
+  min-width: 70px;
+  font-size: 10px;
+}

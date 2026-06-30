@@ -1,0 +1,100 @@
+.data-table {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+  max-width: 100%;
+}
+
+.data-table__wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+  max-height: min(70vh, 720px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.data-table__table thead {
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.data-table__table th {
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  background-color: var(--color-background);
+}
+
+.data-table__table td {
+  padding: var(--spacing-md) var(--spacing-lg);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.data-table__table tbody tr:nth-child(even) {
+  background-color: rgba(248, 250, 252, 0.6);
+}
+
+[data-theme='dark'] .data-table__table tbody tr:nth-child(even) {
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+.data-table__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table__table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.data-table__table tbody tr:hover {
+  background-color: var(--color-primary-light) !important;
+}
+
+[data-theme='dark'] .data-table__table tbody tr:hover {
+  background-color: rgba(37, 99, 235, 0.12) !important;
+}
+
+.data-table--empty {
+  padding: var(--spacing-3xl) var(--spacing-xl);
+  text-align: center;
+}
+
+.data-table__empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 768px) {
+  .data-table__table th,
+  .data-table__table td {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .data-table__wrapper {
+    max-height: min(60vh, 560px);
+  }
+}
+
+@media (max-width: 576px) {
+  .data-table__table {
+    min-width: 520px;
+  }
+}

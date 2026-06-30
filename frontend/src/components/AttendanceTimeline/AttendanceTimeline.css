@@ -1,0 +1,97 @@
+.attendance-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.attendance-timeline__item {
+  display: flex;
+  gap: var(--spacing-md);
+  min-height: 72px;
+}
+
+.attendance-timeline__track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  flex-shrink: 0;
+}
+
+.attendance-timeline__dot {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  border: 2px solid var(--color-border);
+  z-index: 1;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.attendance-timeline__dot svg {
+  width: 18px;
+  height: 18px;
+}
+
+.attendance-timeline__line {
+  flex: 1;
+  width: 2px;
+  background-color: var(--color-border);
+  min-height: 24px;
+}
+
+.attendance-timeline__item--completed .attendance-timeline__dot {
+  background-color: var(--color-success-light);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.attendance-timeline__item--completed .attendance-timeline__line {
+  background-color: var(--color-success);
+}
+
+.attendance-timeline__item--active .attendance-timeline__dot {
+  background-color: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.15);
+}
+
+.attendance-timeline__item--pending .attendance-timeline__dot {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.attendance-timeline__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  flex: 1;
+}
+
+.attendance-timeline__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.attendance-timeline__time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.attendance-timeline__item--completed .attendance-timeline__time {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 640px) {
+  .attendance-timeline__item {
+    min-height: 64px;
+  }
+}

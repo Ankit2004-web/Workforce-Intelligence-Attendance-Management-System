@@ -1,0 +1,13 @@
+.shift-assignment-page .filter-panel {
+  margin-bottom: var(--spacing-lg);
+}
+
+.shift-assignment-page__apply-template {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.shift-assignment-page__apply-template .shift-btn {
+  width: 100%;
+}

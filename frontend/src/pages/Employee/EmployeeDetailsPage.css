@@ -1,0 +1,352 @@
+.employee-details-page .employee-card {
+  margin-bottom: var(--spacing-lg);
+}
+
+/* ── Reporting structure ── */
+
+.emp-reporting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.emp-reporting__summary {
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.emp-reporting__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.emp-reporting__stat-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  line-height: 1.1;
+}
+
+.emp-reporting__stat-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.emp-reporting__chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: var(--spacing-xl);
+  background: linear-gradient(
+    180deg,
+    var(--color-background) 0%,
+    var(--color-surface) 100%
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.emp-reporting__section {
+  width: 100%;
+  max-width: 420px;
+}
+
+.emp-reporting__section--team {
+  max-width: 100%;
+}
+
+.emp-reporting__section-title {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.emp-reporting__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-md);
+}
+
+.emp-reporting__section-head .emp-reporting__section-title {
+  margin-bottom: 0;
+}
+
+.emp-reporting__count {
+  padding: 2px 10px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-full);
+}
+
+.emp-reporting__connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--spacing-xs) 0;
+}
+
+.emp-reporting__connector-line {
+  width: 2px;
+  height: 20px;
+  background: var(--color-border-strong);
+  border-radius: 1px;
+}
+
+.emp-reporting__connector-node {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.emp-reporting__connector--branch {
+  padding-bottom: var(--spacing-sm);
+}
+
+.emp-reporting__team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.emp-report-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.emp-report-card-link:hover {
+  transform: translateY(-2px);
+}
+
+.emp-report-card-link:hover .emp-report-card {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.emp-report-card-link:hover .emp-report-card__name {
+  color: var(--color-primary);
+}
+
+.emp-report-card-link:hover .emp-report-card__arrow {
+  color: var(--color-primary);
+  transform: translateX(2px);
+}
+
+.emp-report-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.emp-report-card--current {
+  border-color: var(--color-primary);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-light) 0%,
+    var(--color-surface) 55%
+  );
+  box-shadow: 0 0 0 1px var(--color-primary-light), var(--shadow-sm);
+}
+
+.emp-report-card__avatar {
+  flex-shrink: 0;
+}
+
+.emp-report-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.emp-report-card__role {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.emp-report-card__name {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  transition: color var(--transition-fast);
+}
+
+.emp-report-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: 4px;
+}
+
+.emp-report-card__code {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.emp-report-card__dot {
+  color: var(--color-text-muted);
+}
+
+.emp-report-card__title {
+  margin: 4px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.emp-report-card__arrow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.emp-report-card__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.emp-reporting__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xl);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+}
+
+.emp-reporting__empty--inline {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.emp-reporting__empty svg {
+  width: 32px;
+  height: 32px;
+  opacity: 0.5;
+}
+
+.emp-reporting__empty p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 640px) {
+  .emp-reporting__chain {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+
+  .emp-reporting__section {
+    max-width: 100%;
+  }
+
+  .emp-report-card {
+    padding: var(--spacing-md);
+  }
+}
+
+/* ── Legacy / other detail sections ── */
+
+.emp-attendance-stat__label {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.emp-attendance-stat__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+.emp-timeline__empty,
+.emp-reports-list__empty {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.emp-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.emp-reports-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.emp-reports-list__link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+
+.emp-reports-list__link:hover .emp-reports-list__name {
+  color: var(--color-primary);
+}
+
+.emp-reports-list__name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  transition: color var(--transition-fast);
+}
+
+.emp-reports-list__code {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

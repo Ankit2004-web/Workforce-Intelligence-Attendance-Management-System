@@ -1,0 +1,83 @@
+.report-table-wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.report-table {
+  width: 100%;
+  min-width: min(100%, 640px);
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.report-table__th {
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.report-table__td {
+  padding: var(--spacing-md) var(--spacing-lg);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+}
+
+.report-table__row:last-child .report-table__td {
+  border-bottom: none;
+}
+
+.report-table__row:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.report-table__empty {
+  padding: var(--spacing-2xl);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.report-table__badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.report-table__badge--approved {
+  background-color: var(--color-success-light);
+  color: #065f46;
+}
+
+.report-table__badge--rejected {
+  background-color: var(--color-danger-light);
+  color: #991b1b;
+}
+
+.report-table__badge--pending {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.report-table__pct {
+  font-weight: var(--font-weight-semibold);
+}
+
+.report-table__pct--high { color: var(--color-success); }
+.report-table__pct--mid { color: var(--color-warning); }
+.report-table__pct--low { color: var(--color-danger); }

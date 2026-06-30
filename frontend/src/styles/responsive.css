@@ -1,0 +1,209 @@
+/*
+  Global responsive layer — UI-only, no logic changes.
+  Targets shared patterns used across pages and components.
+*/
+
+/* ── Overflow guard ─────────────────────────────────────────── */
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --content-max-width: min(1440px, calc(100vw - var(--spacing-xl) * 2));
+  }
+}
+
+body,
+#root {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* ── Page containers ────────────────────────────────────────── */
+.dashboard,
+.emp-page,
+.att-page,
+.settings-page,
+.reports-page,
+.leave-page,
+.shift-page,
+.user-mgmt-page,
+[class$='-page']:not(.login-page):not(.auth-page) {
+  width: 100%;
+  max-width: min(var(--content-max-width), 100%);
+  margin-inline: auto;
+}
+
+/* ── Responsive grids (auto-fit cards) ──────────────────────── */
+.wfm-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wfm-grid-min, 260px)), 1fr));
+  gap: var(--spacing-lg);
+}
+
+.wfm-auto-grid--sm {
+  --wfm-grid-min: 200px;
+}
+
+.wfm-auto-grid--lg {
+  --wfm-grid-min: 320px;
+}
+
+/* ── Tables — scroll inside container only ─────────────────── */
+.data-table__wrapper,
+.report-table__wrapper,
+[class*='table__wrapper'],
+[class*='__table-scroll'] {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table__table {
+  min-width: min(100%, 640px);
+}
+
+/* ── Charts ─────────────────────────────────────────────────── */
+.recharts-responsive-container,
+[class*='__chart-container'],
+[class*='chart-wrap'] {
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ── Images & media ─────────────────────────────────────────── */
+img:not([class*='avatar']):not([class*='logo']) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Form action rows ───────────────────────────────────────── */
+.emp-form-actions,
+.settings-actions-row,
+.page-header__actions,
+.confirm-modal__actions,
+.export-modal__actions,
+.att-modal__actions,
+[class*='__form-actions'],
+[class*='__actions-row'] {
+  flex-wrap: wrap;
+}
+
+/* ── Filter fields — stack on small screens ─────────────────── */
+@media (max-width: 768px) {
+  .emp-filter-field,
+  .emp-filter-field--search,
+  .att-filter-field,
+  .att-filter-field--search,
+  .leave-filter-field,
+  .reports-filter-field,
+  .user-mgmt-filter-field,
+  .shift-filter-field,
+  .filter-panel__body > * {
+    min-width: 0 !important;
+    flex: 1 1 100%;
+  }
+
+  .emp-filters,
+  .att-filters,
+  .leave-filters,
+  .reports-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ── Modal / dialog mobile ──────────────────────────────────── */
+@media (max-width: 576px) {
+  .confirm-modal,
+  .export-modal,
+  .att-modal-backdrop,
+  [class*='modal-backdrop'],
+  [class*='__modal-overlay'] {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .confirm-modal__dialog,
+  .export-modal__dialog,
+  .att-modal,
+  .um-form-modal__dialog,
+  [class*='__modal-dialog']:not(.login-page__faq-modal) {
+    max-width: 100%;
+    max-height: min(92dvh, 100%);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    overflow-y: auto;
+  }
+
+  .confirm-modal__actions,
+  .export-modal__actions,
+  .att-modal__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .confirm-modal__actions .confirm-modal__btn,
+  .export-modal__actions button,
+  .att-modal__actions .att-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Typography scale down on small phones ──────────────────── */
+@media (max-width: 425px) {
+  .page-header__title {
+    font-size: var(--font-size-lg);
+  }
+
+  .kpi-card__value {
+    font-size: var(--font-size-2xl);
+  }
+
+  .top-nav__greeting {
+    font-size: var(--font-size-base);
+  }
+}
+
+/* ── Ultrawide / large displays ─────────────────────────────── */
+@media (min-width: 1920px) {
+  :root {
+    --content-max-width: min(1680px, calc(100vw - var(--sidebar-width) - var(--spacing-3xl) * 2));
+  }
+
+  .app-shell__content {
+    padding-inline: clamp(var(--spacing-xl), 3vw, var(--spacing-3xl));
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --content-max-width: min(1920px, calc(100vw - var(--sidebar-width) - var(--spacing-3xl) * 2));
+  }
+}
+
+/* ── Tablet sidebar hint (992px) ────────────────────────────── */
+@media (max-width: 992px) and (min-width: 769px) {
+  .app-shell__content {
+    padding: var(--spacing-lg);
+  }
+
+  .top-nav {
+    padding-inline: var(--spacing-lg);
+  }
+}
+
+/* ── Small phones (320px) ───────────────────────────────────── */
+@media (max-width: 375px) {
+  .app-shell__content {
+    padding: var(--spacing-sm);
+  }
+
+  .data-table__table th,
+  .data-table__table td {
+    padding: var(--spacing-sm);
+  }
+}

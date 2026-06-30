@@ -1,0 +1,42 @@
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.role-badge--sm {
+  font-size: 10px;
+  padding: 1px 8px;
+}
+
+.role-badge--md {
+  font-size: var(--font-size-xs);
+}
+
+.role-badge--employee {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.role-badge--manager {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.role-badge--hr {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.role-badge--admin {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.role-badge--super-admin {
+  background-color: #fee2e2;
+  color: #991b1b;
+}

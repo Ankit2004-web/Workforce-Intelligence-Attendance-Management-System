@@ -1,0 +1,7 @@
+.attendance-history-page__table {
+  margin-top: var(--spacing-lg);
+}
+
+.attendance-history-page .filter-panel {
+  margin-bottom: 0;
+}

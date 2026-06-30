@@ -1,0 +1,37 @@
+.leave-approval-page__table-wrap {
+  min-width: 0;
+}
+
+.leave-approval-page__table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.leave-approval-page__table-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.leave-approval-page__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.leave-approval-page__employee {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leave-approval-page__name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.leave-approval-page__code {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

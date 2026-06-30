@@ -1,0 +1,24 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.DotSettings.user
+
+## IDE
+.idea/
+*.swp
+*~
+
+## Logs & secrets
+*.log
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+
+## Build
+artifacts/
+TestResults/

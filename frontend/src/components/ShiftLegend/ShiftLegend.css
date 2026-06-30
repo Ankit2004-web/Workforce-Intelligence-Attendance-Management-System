@@ -1,0 +1,80 @@
+.shift-legend {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 6%), 0 4px 12px rgb(15 23 42 / 4%);
+}
+
+.shift-legend__title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-md);
+  letter-spacing: -0.01em;
+}
+
+.shift-legend__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.shift-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.shift-legend__button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+}
+
+.shift-legend__button:hover {
+  background: var(--color-surface-muted, #f8fafc);
+}
+
+.shift-legend__button--active {
+  background: rgb(37 99 235 / 8%);
+  outline: 1px solid rgb(37 99 235 / 20%);
+}
+
+.shift-legend__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.shift-legend__swatch--morning { background-color: #2563eb; }
+.shift-legend__swatch--evening { background-color: #f59e0b; }
+.shift-legend__swatch--night { background-color: #7c3aed; }
+.shift-legend__swatch--general { background-color: #10b981; }
+.shift-legend__swatch--leave { background-color: #eab308; }
+.shift-legend__swatch--holiday { background-color: #ef4444; }
+.shift-legend__swatch--off { background-color: #94a3b8; }
+.shift-legend__swatch--conflict { background-color: #991b1b; }
+.shift-legend__swatch--overtime { background-color: #14b8a6; }
+
+.shift-legend__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .shift-legend__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+  }
+}

@@ -1,0 +1,101 @@
+.role-access-matrix {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.role-access-matrix__wrapper {
+  overflow-x: auto;
+}
+
+.role-access-matrix__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.role-access-matrix__corner,
+.role-access-matrix__header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.role-access-matrix__corner {
+  text-align: left;
+  color: var(--color-text-muted);
+  min-width: 180px;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.role-access-matrix__header {
+  text-align: center;
+  color: var(--color-text-primary);
+  min-width: 100px;
+}
+
+.role-access-matrix__role-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.role-access-matrix__module {
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.role-access-matrix__cell {
+  padding: var(--spacing-sm);
+  text-align: center;
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+}
+
+.role-access-matrix__indicator {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.role-access-matrix__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-background);
+}
+
+.role-access-matrix__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.role-access-matrix__legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-sm);
+}

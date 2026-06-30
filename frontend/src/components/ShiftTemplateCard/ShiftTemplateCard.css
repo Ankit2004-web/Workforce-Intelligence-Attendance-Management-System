@@ -1,0 +1,94 @@
+.shift-template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--spacing-lg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  cursor: pointer;
+  width: 100%;
+}
+
+.shift-template-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.shift-template-card--selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.shift-template-card--morning.shift-template-card--selected {
+  border-color: #1f6feb;
+}
+
+.shift-template-card--evening.shift-template-card--selected {
+  border-color: #f59e0b;
+}
+
+.shift-template-card--night.shift-template-card--selected {
+  border-color: #7c3aed;
+}
+
+.shift-template-card--general.shift-template-card--selected {
+  border-color: #0e9f6e;
+}
+
+.shift-template-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.shift-template-card--morning .shift-template-card__icon {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.shift-template-card--evening .shift-template-card__icon {
+  background-color: var(--color-warning-light);
+  color: #b45309;
+}
+
+.shift-template-card--night .shift-template-card__icon {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.shift-template-card--general .shift-template-card__icon {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.shift-template-card__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shift-template-card__name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.shift-template-card__time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.shift-template-card__check {
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}

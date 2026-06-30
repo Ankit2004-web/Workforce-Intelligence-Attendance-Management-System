@@ -1,0 +1,104 @@
+# Azure DevOps pipeline — WFIMS Attendance System
+# Repo layout: backend/ (ASP.NET Core API), frontend/ (React + Vite)
+
+trigger:
+  branches:
+    include:
+      - main
+      - master
+      - develop
+      - DEV-TEST
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+      - develop
+      - DEV-TEST
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  dotnetProject: backend/AttendanceSystem/AttendanceSystem.csproj
+  frontendDir: frontend
+  nodeVersion: '22.x'
+  VITE_API_BASE_URL: 'https://api.example.com'
+
+stages:
+  - stage: Build
+    displayName: Build & validate
+    jobs:
+      - job: Backend
+        displayName: Backend (.NET)
+        steps:
+          - checkout: self
+
+          - task: UseDotNet@2
+            displayName: Install .NET SDK
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+              workingDirectory: backend
+
+          - task: DotNetCoreCLI@2
+            displayName: Restore
+            inputs:
+              command: restore
+              projects: $(dotnetProject)
+
+          - task: DotNetCoreCLI@2
+            displayName: Build
+            inputs:
+              command: build
+              projects: $(dotnetProject)
+              arguments: --configuration $(buildConfiguration) --no-restore
+
+          - task: DotNetCoreCLI@2
+            displayName: Publish
+            inputs:
+              command: publish
+              projects: $(dotnetProject)
+              arguments: --configuration $(buildConfiguration) --no-build --output $(Build.ArtifactStagingDirectory)/backend
+              publishWebProjects: false
+              zipAfterPublish: false
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish backend artifact
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/backend
+              artifact: backend
+              publishLocation: pipeline
+
+      - job: Frontend
+        displayName: Frontend (React/Vite)
+        steps:
+          - checkout: self
+
+          - task: UseNode@1
+            displayName: Install Node.js
+            inputs:
+              version: $(nodeVersion)
+
+          - script: npm ci
+            displayName: Install dependencies
+            workingDirectory: $(frontendDir)
+
+          - script: npm run lint
+            displayName: Lint
+            workingDirectory: $(frontendDir)
+
+          - script: npm run build
+            displayName: Build
+            workingDirectory: $(frontendDir)
+            env:
+              VITE_API_BASE_URL: $(VITE_API_BASE_URL)
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish frontend artifact
+            inputs:
+              targetPath: $(frontendDir)/dist
+              artifact: frontend
+              publishLocation: pipeline

@@ -1,0 +1,50 @@
+# =============================================================================
+# WFIMS Attendance System — root Git ignore
+# =============================================================================
+
+# --- OS & IDE ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+.vscode/*
+!.vscode/extensions.json
+
+# --- Secrets & local config (never commit) ---
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.local.json
+secrets.json
+*.pfx
+*.pem
+
+# --- Frontend (React / Vite) ---
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+*.local
+
+# --- Backend (.NET) ---
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+*.log
+
+# --- Build / cache ---
+*.cache
+*.tmp
+*.temp
+
+# --- Cursor / agent (local only) ---
+.cursor/
+agent-transcripts/

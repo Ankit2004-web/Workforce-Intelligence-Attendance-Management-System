@@ -1,0 +1,16 @@
+module.exports = {
+  'search.admin': "పరిపాలన",
+  'search.adminPermissions': "Permissions",
+  'search.adminPermissionsDesc': "RBAC matrix and access control",
+  'search.adminRoles': "Roles",
+  'search.adminRolesDesc': "Configure roles and assignments",
+  'search.adminUsers': "Users",
+  'search.adminUsersDesc': "Manage user accounts and access",
+  'search.aria': "శోధన the application",
+  'search.bestMatch': "Best match",
+  'search.failed': "శోధన failed.",
+  'search.finding': "Finding best match...",
+  'search.noMatch': "కాదు match for \"{query}\"",
+  'search.placeholder': "శోధన pages, ఉద్యోగులు, leave, reports...",
+  'search.pressEnter': "Press Enter or click to open",
+};
