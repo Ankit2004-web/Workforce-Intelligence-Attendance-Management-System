@@ -4,6 +4,13 @@ using AttendanceSystem.Middleware;// contains cudsom middleware such as exceptio
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 builder.Services.AddControllers();//registers controllers with DI
 builder.Services.AddEndpointsApiExplorer();
@@ -27,6 +34,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+await PostgresBootstrap.EnsureReadyAsync(app.Services, builder.Configuration);
 await WarmUpDatabaseAsync(app.Services);
 await DemoAccountPasswordSync.SyncIfLocalDatabaseAsync(app.Services, builder.Configuration);
 
@@ -38,7 +46,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!string.Equals(Environment.GetEnvironmentVariable("RENDER"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();

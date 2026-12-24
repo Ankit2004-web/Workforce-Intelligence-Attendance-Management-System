@@ -21,6 +21,8 @@ public static class ApplicationServiceExtensions
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IGoogleSsoService, GoogleSsoService>();
+        services.AddScoped<IMicrosoftSsoService, MicrosoftSsoService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IAttendanceService, AttendanceService>();
         services.AddScoped<IAttendanceCorrectionService, AttendanceCorrectionService>();

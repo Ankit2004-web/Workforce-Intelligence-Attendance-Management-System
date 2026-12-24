@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AttendanceSystem.Models.Common;
 using AttendanceSystem.Helpers.Constants;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,13 @@ internal static class EntityConfigurationExtensions
 
         builder.Property(e => e.RowVersion).IsRowVersion();
         builder.HasIndex(e => e.PublicId).IsUnique();
+    }
+
+    public static IndexBuilder<TEntity> SqlServerInclude<TEntity>(
+        this IndexBuilder<TEntity> index,
+        Expression<Func<TEntity, object?>> includeExpression)
+    {
+        return SqlServerIndexBuilderExtensions.IncludeProperties(index, includeExpression);
     }
 
     public static void ConfigureSoftDeletable<T>(this EntityTypeBuilder<T> builder)

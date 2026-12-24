@@ -4,6 +4,8 @@ export const ROUTES = {
   LOGIN_HR: '/hr/login',
   LOGIN_MANAGER: '/manager/login',
   LOGIN_ADMIN: '/admin/login',
+  GOOGLE_CALLBACK: '/auth/google/callback',
+  MICROSOFT_CALLBACK: '/auth/microsoft/callback',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',

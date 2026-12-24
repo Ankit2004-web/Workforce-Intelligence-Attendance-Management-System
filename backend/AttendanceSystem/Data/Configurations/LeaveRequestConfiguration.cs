@@ -31,7 +31,7 @@ public class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
         builder.Ignore(e => e.DurationInCalendarDays);
 
         builder.HasIndex(e => new { e.EmployeeId, e.StartDate }).IsDescending(false, true);
-        builder.HasIndex(e => e.Status).IncludeProperties(e => new { e.EmployeeId, e.LeaveTypeId, e.SubmittedAt });
+        builder.HasIndex(e => e.Status).SqlServerInclude(e => new { e.EmployeeId, e.LeaveTypeId, e.SubmittedAt });
         builder.HasIndex(e => new { e.StartDate, e.EndDate })
             .HasFilter("[Status] IN (N'Pending', N'Approved')");
 

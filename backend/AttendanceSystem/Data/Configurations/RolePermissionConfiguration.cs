@@ -1,4 +1,5 @@
-﻿using AttendanceSystem.Models.Entities;
+﻿using AttendanceSystem.Data.Extensions;
+using AttendanceSystem.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,7 +14,7 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
         builder.Property(e => e.Id).HasColumnName("RolePermissionId");
         builder.Property(e => e.CreatedAt).HasColumnType("datetime2(3)").IsRequired();
 
-        builder.HasIndex(e => e.RoleId).IncludeProperties(e => new { e.PermissionId, e.IsGranted });
+        builder.HasIndex(e => e.RoleId).SqlServerInclude(e => new { e.PermissionId, e.IsGranted });
 
         builder.HasIndex(e => new { e.RoleId, e.PermissionId }).IsUnique();
 

@@ -9,13 +9,14 @@ import {
 } from '../../services/mockAuth';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/LanguageContext';
-import { fetchSsoConfig } from '../../services/authService';
+import { fetchSsoConfig, startGoogleSignIn, startMicrosoftSignIn } from '../../services/authService';
 import { LANGUAGE_OPTIONS } from '../../services/mockSettingsData';
 import { ROUTES } from '../../routes/routeConfig';
 import { prefetchRoute, prefetchDashboardRoutes } from '../../routes/routePrefetch';
 import LoginPageBackground from './LoginPageBackground';
 import { AppLogo } from '../../components/AppLogo/AppLogo';
 import MicrosoftLogo from '../../components/MicrosoftLogo/MicrosoftLogo';
+import GoogleLogo from '../../components/GoogleLogo/GoogleLogo';
 import './LoginPage.css';
 
 function EyeIcon({ open }) {
@@ -59,7 +60,7 @@ function RoleLoginPage({ portalRole, titleKey, subtitleKey }) {
   const [formError, setFormError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSsoLoading, setIsSsoLoading] = useState(false);
-  const [ssoEnabled, setSsoEnabled] = useState(false);
+  const [ssoProvider, setSsoProvider] = useState(null);
 
   useEffect(() => {
     const remembered = getRememberedUsername();
@@ -67,19 +68,6 @@ function RoleLoginPage({ portalRole, titleKey, subtitleKey }) {
       setUsername(remembered);
       setRememberMe(true);
     }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const config = await fetchSsoConfig();
-        if (!cancelled) setSsoEnabled(Boolean(config?.enabled));
-      } catch {
-        if (!cancelled) setSsoEnabled(false);
-      }
-    })();
-    return () => { cancelled = true; };
   }, []);
 
   const validateForm = () => {
@@ -115,14 +103,46 @@ function RoleLoginPage({ portalRole, titleKey, subtitleKey }) {
     }
   };
 
-  const handleSsoLogin = () => {
-    if (!ssoEnabled) {
-      setFormError(t('auth.ssoNotConfigured'));
+  const handleSsoLogin = async (provider) => {
+    setFormError('');
+    if (provider === 'google') {
+      setSsoProvider('google');
+      setIsSsoLoading(true);
+      try {
+        const config = await fetchSsoConfig(true);
+        if (!config?.googleEnabled || !config.googleClientId || !config.googleRedirectUri) {
+          setFormError(t('auth.googleNotConfigured'));
+          setIsSsoLoading(false);
+          setSsoProvider(null);
+          return;
+        }
+        setFormError(t('auth.googleRedirectPending'));
+        await startGoogleSignIn(config);
+      } catch (err) {
+        setFormError(err.message || t('auth.googleNotConfigured'));
+        setIsSsoLoading(false);
+        setSsoProvider(null);
+      }
       return;
     }
+
+    setSsoProvider('microsoft');
     setIsSsoLoading(true);
-    setFormError(t('auth.ssoRedirectPending'));
-    setIsSsoLoading(false);
+    try {
+      const config = await fetchSsoConfig(true);
+      if (!config?.microsoftEnabled || !config.microsoftClientId || !config.microsoftRedirectUri) {
+        setFormError(t('auth.ssoNotConfigured'));
+        setIsSsoLoading(false);
+        setSsoProvider(null);
+        return;
+      }
+      setFormError(t('auth.ssoRedirectPending'));
+      await startMicrosoftSignIn(config);
+    } catch (err) {
+      setFormError(err.message || t('auth.ssoNotConfigured'));
+      setIsSsoLoading(false);
+      setSsoProvider(null);
+    }
   };
 
   const handleLanguageChange = (event) => {
@@ -258,21 +278,38 @@ function RoleLoginPage({ portalRole, titleKey, subtitleKey }) {
             <span>{t('login.dividerOr')}</span>
           </div>
 
-          <button
-            type="button"
-            className="login-page__sso"
-            onClick={handleSsoLogin}
-            disabled={isLoading || isSsoLoading}
-          >
-            {isSsoLoading ? (
-              <span className="login-page__spinner login-page__spinner--dark" aria-hidden="true" />
-            ) : (
-              <>
-                <MicrosoftLogo />
-                <span>{t('auth.signInMicrosoft')}</span>
-              </>
-            )}
-          </button>
+          <div className="login-page__sso-group">
+            <button
+              type="button"
+              className="login-page__sso"
+              onClick={() => handleSsoLogin('microsoft')}
+              disabled={isLoading || isSsoLoading}
+            >
+              {isSsoLoading && ssoProvider === 'microsoft' ? (
+                <span className="login-page__spinner login-page__spinner--dark" aria-hidden="true" />
+              ) : (
+                <>
+                  <MicrosoftLogo />
+                  <span>{t('auth.signInMicrosoft')}</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="login-page__sso"
+              onClick={() => handleSsoLogin('google')}
+              disabled={isLoading || isSsoLoading}
+            >
+              {isSsoLoading && ssoProvider === 'google' ? (
+                <span className="login-page__spinner login-page__spinner--dark" aria-hidden="true" />
+              ) : (
+                <>
+                  <GoogleLogo />
+                  <span>{t('auth.signInGoogle')}</span>
+                </>
+              )}
+            </button>
+          </div>
 
           <p className="login-page__demo-hint login-page__demo-hint--visible">
             {t('auth.demo')} <strong>{account.username}</strong> /{' '}

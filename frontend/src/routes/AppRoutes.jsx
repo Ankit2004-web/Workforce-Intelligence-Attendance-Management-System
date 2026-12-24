@@ -7,6 +7,8 @@ import { ROUTES } from './routeConfig';
 import { getDashboardRouteForRole, getCurrentRoleCode } from '../config/roleAccess';
 import {
   LoginPage,
+  GoogleCallbackPage,
+  MicrosoftCallbackPage,
   ForgotPasswordPage,
   ResetPasswordPage,
   EmployeeDashboardPage,
@@ -56,6 +58,8 @@ function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+        <Route path={ROUTES.GOOGLE_CALLBACK} element={<GoogleCallbackPage />} />
+        <Route path={ROUTES.MICROSOFT_CALLBACK} element={<MicrosoftCallbackPage />} />
         <Route path={ROUTES.LOGIN_ADMIN} element={<Navigate to={ROUTES.LOGIN} replace />} />
         <Route path={ROUTES.LOGIN_HR} element={<Navigate to={ROUTES.LOGIN} replace />} />
         <Route path={ROUTES.LOGIN_MANAGER} element={<Navigate to={ROUTES.LOGIN} replace />} />

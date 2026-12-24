@@ -62,6 +62,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         modelBuilder.ApplyDefaultSchema();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly); //Automatically finds all configuration classes.
+        if (Database.IsNpgsql())
+        {
+            PostgresModelFixup.Apply(modelBuilder);
+        }
+
         base.OnModelCreating(modelBuilder);//Calls the parent EF Core configuration.
     }
 }

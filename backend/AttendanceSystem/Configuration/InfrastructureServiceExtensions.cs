@@ -18,16 +18,29 @@ public static class InfrastructureServiceExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddDbContext<ApplicationDbContext>(options =>  //Registering the database Context.
-            options.UseSqlServer( // USE SQL server as database.
-                configuration.GetConnectionString("DefaultConnection"),//Reads connection string from.
-                sql =>
-                {
-                    sql.MigrationsHistoryTable("__EFMigrationsHistory", DatabaseSchema.Name);//EF Core keeps track of migrations.
-                    sql.EnableRetryOnFailure(maxRetryCount: 3);
-                }));
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
+
+        if (IsPostgres(connectionString))
+        {
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseNpgsql(connectionString, postgres => postgres.EnableRetryOnFailure(maxRetryCount: 3)));
+        }
+        else
+        {
+            services.AddDbContext<ApplicationDbContext>(options =>  //Registering the database Context.
+                options.UseSqlServer( // USE SQL server as database.
+                    connectionString,//Reads connection string from.
+                    sql =>
+                    {
+                        sql.MigrationsHistoryTable("__EFMigrationsHistory", DatabaseSchema.Name);//EF Core keeps track of migrations.
+                        sql.EnableRetryOnFailure(maxRetryCount: 3);
+                    }));
+        }
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.Configure<GoogleSsoSettings>(configuration.GetSection(GoogleSsoSettings.SectionName));
+        services.Configure<MicrosoftSsoSettings>(configuration.GetSection(MicrosoftSsoSettings.SectionName));
         services.Configure<NotificationSettings>(configuration.GetSection(NotificationSettings.SectionName));
 
         services.AddHttpClient();
@@ -56,5 +69,12 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
 
         return services;
+    }
+
+    private static bool IsPostgres(string connectionString)
+    {
+        return connectionString.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+            || connectionString.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
+            || connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase);
     }
 }

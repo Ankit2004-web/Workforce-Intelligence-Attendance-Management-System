@@ -1,4 +1,5 @@
-﻿using AttendanceSystem.Models.Entities;
+﻿using AttendanceSystem.Data.Extensions;
+using AttendanceSystem.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,9 +15,9 @@ public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
         builder.Property(e => e.AssignedAt).HasColumnType("datetime2(3)").IsRequired();
 
         builder.HasIndex(e => new { e.UserId, e.IsActive })
-            .IncludeProperties(e => new { e.RoleId, e.EffectiveFrom, e.EffectiveTo });
+            .SqlServerInclude(e => new { e.RoleId, e.EffectiveFrom, e.EffectiveTo });
 
-        builder.HasIndex(e => e.RoleId).IncludeProperties(e => new { e.UserId });
+        builder.HasIndex(e => e.RoleId).SqlServerInclude(e => new { e.UserId });
 
         builder.HasOne(e => e.User)
             .WithMany(u => u.UserRoles)

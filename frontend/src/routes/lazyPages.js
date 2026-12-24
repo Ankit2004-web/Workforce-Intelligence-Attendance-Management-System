@@ -5,6 +5,8 @@ export const EmployeeLoginPage = lazy(() => import('../pages/Authentication/Empl
 export const ManagerLoginPage = lazy(() => import('../pages/Authentication/ManagerLoginPage'));
 export const HRLoginPage = lazy(() => import('../pages/Authentication/HRLoginPage'));
 export const AdminLoginPage = lazy(() => import('../pages/Authentication/AdminLoginPage'));
+export const GoogleCallbackPage = lazy(() => import('../pages/Authentication/GoogleCallbackPage'));
+export const MicrosoftCallbackPage = lazy(() => import('../pages/Authentication/MicrosoftCallbackPage'));
 export const ForgotPasswordPage = lazy(() => import('../pages/Authentication/ForgotPasswordPage'));
 export const ResetPasswordPage = lazy(() => import('../pages/Authentication/ResetPasswordPage'));
 export const EmployeeDashboardPage = lazy(() => import('../pages/Dashboard/EmployeeDashboardPage'));

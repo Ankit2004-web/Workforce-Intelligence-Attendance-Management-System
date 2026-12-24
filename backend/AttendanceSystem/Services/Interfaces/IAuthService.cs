@@ -36,6 +36,10 @@ public interface IAuthService
         string? profilePictureUrl,
         CancellationToken cancellationToken = default);
 
+    Task<Result<LoginResponseDto>> LoginWithExternalEmailAsync(
+        GoogleIdentity identity,
+        CancellationToken cancellationToken = default);
+
 }
 
 

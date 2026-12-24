@@ -85,10 +85,15 @@ export const DEFAULT_NOTIFICATION_SETTINGS = {
 };
 
 export const DEFAULT_SSO_CONFIG = {
-  tenantId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  clientId: '8f7e6d5c-4b3a-2918-7654-3210fedcba98',
-  redirectUri: 'https://workforce.company.com/auth/callback',
-  connected: true,
+  tenantId: 'common',
+  clientId: '',
+  redirectUri: 'http://localhost:5173/auth/microsoft/callback',
+  connected: false,
+  microsoftClientSecret: '',
+  microsoftSecretSaved: false,
+  googleClientId: '',
+  googleClientSecret: '',
+  googleSecretSaved: false,
 };
 
 export const DEFAULT_TEAMS_CONFIG = {

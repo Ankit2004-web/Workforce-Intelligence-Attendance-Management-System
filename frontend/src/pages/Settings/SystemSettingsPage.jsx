@@ -18,6 +18,7 @@ import {
 import { ROUTES } from '../../routes/routeConfig';
 import { getTeamsWebhookUrl, setTeamsWebhookUrl } from '../../services/notificationPreferencesStore';
 import { fetchSettings, updateSettings, testTeamsWebhook } from '../../services/settingsService';
+import { clearSsoConfigCache } from '../../services/authService';
 import { fetchPublishedLeavePolicy, updatePublishedLeavePolicy } from '../../services/leavePolicyService';
 import { getErrorMessage } from '../../services/apiUtils';
 import { useTranslation } from '../../context/LanguageContext';
@@ -155,6 +156,7 @@ function SystemSettingsPage() {
         await updateSettings('notifications', notifSettings);
       } else if (type === 'sso') {
         await updateSettings('sso', ssoConfig);
+        clearSsoConfigCache();
       } else if (type === 'teams') {
         await updateSettings('teams', teamsConfig);
       }
@@ -381,7 +383,7 @@ function SystemSettingsPage() {
           title={t('settings.ssoTitle')}
           description={t('settings.ssoDesc')}
           icon={azureIcon}
-          status={connectionStatus(ssoConfig.connected)}
+          status={connectionStatus(Boolean(ssoConfig.clientId && (ssoConfig.microsoftSecretSaved || ssoConfig.microsoftClientSecret)))}
         >
           <ConfigurationPanel title={t('settings.ssoTitle')}>
             <div className="settings-form-grid">
@@ -391,11 +393,24 @@ function SystemSettingsPage() {
               </div>
               <div className="settings-form-field settings-form-field--full">
                 <label htmlFor="client-id" className="settings-form-label">{t('settings.clientId')}</label>
-                <input id="client-id" className="settings-form-input" value={ssoConfig.clientId} onChange={(e) => setSsoConfig((p) => ({ ...p, clientId: e.target.value }))} />
+                <input id="client-id" className="settings-form-input" value={ssoConfig.clientId} autoComplete="off" onChange={(e) => setSsoConfig((p) => ({ ...p, clientId: e.target.value }))} />
+              </div>
+              <div className="settings-form-field settings-form-field--full">
+                <label htmlFor="microsoft-client-secret" className="settings-form-label">{t('settings.microsoftClientSecret')}</label>
+                <input
+                  id="microsoft-client-secret"
+                  type="password"
+                  className="settings-form-input"
+                  value={ssoConfig.microsoftClientSecret}
+                  autoComplete="new-password"
+                  placeholder={ssoConfig.microsoftSecretSaved ? '••••••••' : ''}
+                  onChange={(e) => setSsoConfig((p) => ({ ...p, microsoftClientSecret: e.target.value }))}
+                />
+                <span className="settings-form-hint">{t('settings.microsoftSecretHint')}</span>
               </div>
               <div className="settings-form-field settings-form-field--full">
                 <label htmlFor="redirect-uri" className="settings-form-label">{t('settings.redirectUri')}</label>
-                <input id="redirect-uri" className="settings-form-input" value={ssoConfig.redirectUri} onChange={(e) => setSsoConfig((p) => ({ ...p, redirectUri: e.target.value }))} />
+                <input id="redirect-uri" className="settings-form-input" readOnly value={`${window.location.origin}/auth/microsoft/callback`} />
               </div>
             </div>
           </ConfigurationPanel>
@@ -406,6 +421,79 @@ function SystemSettingsPage() {
               onClick={async () => {
                 try {
                   await updateSettings('sso', ssoConfig);
+                  clearSsoConfigCache();
+                  setSsoConfig((prev) => ({
+                    ...prev,
+                    microsoftSecretSaved: Boolean(prev.microsoftSecretSaved || prev.microsoftClientSecret),
+                    microsoftClientSecret: '',
+                  }));
+                  navigate(`${ROUTES.SUCCESS}?type=configuration-updated`);
+                } catch (err) {
+                  setPageError(getErrorMessage(err, t('settings.saveSsoError')));
+                }
+              }}
+            >
+              {t('settings.saveConfiguration')}
+            </button>
+          </div>
+        </IntegrationCard>
+      )}
+
+      {!loading && activeTab === 'sso' && (
+        <IntegrationCard
+          title={t('settings.googleTitle')}
+          description={t('settings.googleDesc')}
+          status={connectionStatus(Boolean(ssoConfig.googleClientId && (ssoConfig.googleSecretSaved || ssoConfig.googleClientSecret)))}
+        >
+          <ConfigurationPanel title={t('settings.googleTitle')}>
+            <div className="settings-form-grid">
+              <div className="settings-form-field settings-form-field--full">
+                <label htmlFor="google-client-id" className="settings-form-label">{t('settings.googleClientId')}</label>
+                <input
+                  id="google-client-id"
+                  className="settings-form-input"
+                  value={ssoConfig.googleClientId}
+                  autoComplete="off"
+                  onChange={(e) => setSsoConfig((p) => ({ ...p, googleClientId: e.target.value }))}
+                />
+              </div>
+              <div className="settings-form-field settings-form-field--full">
+                <label htmlFor="google-client-secret" className="settings-form-label">{t('settings.googleClientSecret')}</label>
+                <input
+                  id="google-client-secret"
+                  type="password"
+                  className="settings-form-input"
+                  value={ssoConfig.googleClientSecret}
+                  autoComplete="new-password"
+                  placeholder={ssoConfig.googleSecretSaved ? '••••••••' : ''}
+                  onChange={(e) => setSsoConfig((p) => ({ ...p, googleClientSecret: e.target.value }))}
+                />
+                <span className="settings-form-hint">{t('settings.googleSecretHint')}</span>
+              </div>
+              <div className="settings-form-field settings-form-field--full">
+                <label htmlFor="google-redirect-uri" className="settings-form-label">{t('settings.googleRedirectUri')}</label>
+                <input
+                  id="google-redirect-uri"
+                  className="settings-form-input"
+                  readOnly
+                  value={`${window.location.origin}/auth/google/callback`}
+                />
+              </div>
+            </div>
+          </ConfigurationPanel>
+          <div className="settings-actions-row">
+            <button
+              type="button"
+              className="settings-btn settings-btn--primary"
+              onClick={async () => {
+                try {
+                  await updateSettings('sso', ssoConfig);
+                  clearSsoConfigCache();
+                  setSsoConfig((prev) => ({
+                    ...prev,
+                    googleSecretSaved: Boolean(prev.googleSecretSaved || prev.googleClientSecret),
+                    googleClientSecret: '',
+                  }));
                   navigate(`${ROUTES.SUCCESS}?type=configuration-updated`);
                 } catch (err) {
                   setPageError(getErrorMessage(err, t('settings.saveSsoError')));

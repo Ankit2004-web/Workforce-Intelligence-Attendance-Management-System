@@ -30,7 +30,10 @@ function isLoginRoute(pathname) {
 }
 
 function isAuthRequest(url = '') {
-  return url.includes('/api/auth/login') || url.includes('/api/auth/refresh');
+  return url.includes('/api/auth/login')
+    || url.includes('/api/auth/refresh')
+    || url.includes('/api/auth/google')
+    || url.includes('/api/auth/microsoft');
 }
 
 apiClient.interceptors.request.use((config) => {

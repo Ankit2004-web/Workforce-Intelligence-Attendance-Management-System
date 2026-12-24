@@ -39,7 +39,7 @@ public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
             .IsUnique()
             .IsDescending(false, true);
         builder.HasIndex(e => new { e.AttendanceDate, e.Status })
-            .IncludeProperties(e => new { e.EmployeeId, e.WorkMinutes });
+            .SqlServerInclude(e => new { e.EmployeeId, e.WorkMinutes });
 
         builder.HasOne(e => e.Employee)
             .WithMany(emp => emp.AttendanceRecords)

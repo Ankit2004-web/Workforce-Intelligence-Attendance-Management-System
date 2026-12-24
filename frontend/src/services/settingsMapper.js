@@ -73,6 +73,11 @@ function mapSsoFromApi(settings) {
       clientId: parsed.clientId ?? DEFAULT_SSO_CONFIG.clientId,
       redirectUri: parsed.redirectUri ?? DEFAULT_SSO_CONFIG.redirectUri,
       connected: parsed.connected ?? DEFAULT_SSO_CONFIG.connected,
+      googleClientId: parsed.googleClientId ?? '',
+      googleClientSecret: '',
+      googleSecretSaved: Boolean(parsed.googleSecretSaved || parsed.googleClientSecret),
+      microsoftClientSecret: '',
+      microsoftSecretSaved: Boolean(parsed.microsoftSecretSaved || parsed.microsoftClientSecret),
     };
   } catch {
     return { ...DEFAULT_SSO_CONFIG };
@@ -181,6 +186,11 @@ export function mapSsoToBatch(sso) {
           clientId: sso.clientId ?? '',
           redirectUri: sso.redirectUri ?? '',
           connected: Boolean(sso.connected),
+          googleClientId: sso.googleClientId ?? '',
+          googleClientSecret: sso.googleClientSecret ?? '',
+          googleSecretSaved: Boolean(sso.googleSecretSaved),
+          microsoftClientSecret: sso.microsoftClientSecret ?? '',
+          microsoftSecretSaved: Boolean(sso.microsoftSecretSaved),
         }),
         dataType: 'Json',
       },

@@ -1,0 +1,65 @@
+services:
+  - type: web
+    name: wfims-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: wfims-db
+          property: connectionString
+      - key: Cors__AllowedOrigins__0
+        fromService:
+          name: wfims-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: Notifications__AppBaseUrl
+        fromService:
+          name: wfims-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: Jwt__SecretKey
+        generateValue: true
+      - key: Bootstrap__AdminPassword
+        generateValue: true
+      - key: Google__ClientId
+        value: 668185826253-strqs9483hqtaacmnprkmuokmrsa7tsh.apps.googleusercontent.com
+      - key: Google__ClientSecret
+        sync: false
+      - key: Microsoft__TenantId
+        value: common
+      - key: Microsoft__ClientId
+        value: aeebdd24-a582-4515-a1f1-9d4c1c85e9cc
+      - key: Microsoft__ClientSecret
+        sync: false
+
+  - type: web
+    name: wfims-web
+    runtime: static
+    region: singapore
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          name: wfims-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+databases:
+  - name: wfims-db
+    plan: free
+    region: singapore
+    databaseName: wfims

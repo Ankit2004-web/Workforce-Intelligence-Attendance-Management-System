@@ -3,12 +3,15 @@ using System.Text.Json;
 using AttendanceSystem.DTOs.Auth;
 using AttendanceSystem.DTOs.Settings;
 using AttendanceSystem.Helpers;
+using AttendanceSystem.Helpers.Identity.Models;
 using AttendanceSystem.Helpers.Mappings;
+using AttendanceSystem.Helpers.Notifications;
 using AttendanceSystem.Models.Common;
 using AttendanceSystem.Repositories.Interfaces;
 using AttendanceSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace AttendanceSystem.Services.Implementations;
 
@@ -16,6 +19,9 @@ public class SettingsService(
     ISystemSettingRepository systemSettingRepository,
     IUnitOfWork unitOfWork,
     IHttpClientFactory httpClientFactory,
+    IOptions<GoogleSsoSettings> googleOptions,
+    IOptions<MicrosoftSsoSettings> microsoftOptions,
+    IOptions<NotificationSettings> notificationOptions,
     ILogger<SettingsService> logger) : ISettingsService
 {
     public async Task<Result<IReadOnlyList<SettingsDto>>> GetSettingsAsync(
@@ -46,7 +52,7 @@ public class SettingsService(
                 .ToListAsync(cancellationToken);
 
             return Result<IReadOnlyList<SettingsDto>>.Success(
-                settings.Select(DtoMappers.ToDto).ToList());
+                settings.Select(ToPublicDto).ToList());
         }
         catch (Exception ex)
         {
@@ -116,6 +122,11 @@ public class SettingsService(
                 }
 
                 var setting = await systemSettingRepository.GetByKeyAsync(item.SettingKey, cancellationToken);
+                if (string.Equals(item.SettingKey, SsoConfigParser.SettingKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    item.SettingValue = SsoConfigParser.MergeSecret(item.SettingValue, setting?.SettingValue);
+                }
+
                 if (setting is null)
                 {
                     setting = new Models.Entities.SystemSetting
@@ -144,7 +155,7 @@ public class SettingsService(
                     systemSettingRepository.Update(setting);
                 }
 
-                updated.Add(DtoMappers.ToDto(setting));
+                updated.Add(ToPublicDto(setting));
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -226,22 +237,52 @@ public class SettingsService(
     public async Task<Result<SsoPublicConfigDto>> GetSsoPublicConfigAsync(
         CancellationToken cancellationToken = default)
     {
-        var settings = await GetSettingsAsync("sso", cancellationToken);
-        if (!settings.IsSuccess)
+        var setting = await systemSettingRepository.GetByKeyAsync(SsoConfigParser.SettingKey, cancellationToken);
+        var config = SsoConfigParser.Parse(setting?.SettingValue);
+        var googleClientId = FirstNonEmpty(config.GoogleClientId, googleOptions.Value.ClientId);
+        var googleSecret = FirstNonEmpty(config.GoogleClientSecret, googleOptions.Value.ClientSecret);
+        var microsoftClientId = FirstNonEmpty(config.ClientId, microsoftOptions.Value.ClientId);
+        var microsoftSecret = FirstNonEmpty(config.MicrosoftClientSecret, microsoftOptions.Value.ClientSecret);
+        var microsoftTenant = FirstNonEmpty(config.TenantId, microsoftOptions.Value.TenantId);
+        if (string.IsNullOrWhiteSpace(microsoftTenant) || Guid.TryParse(microsoftTenant, out _))
         {
-            return Result<SsoPublicConfigDto>.Failure(settings.Error!);
+            microsoftTenant = "common";
         }
 
-        var config = ParseSsoConfig(settings.Value);
+        var microsoftEnabled = !string.IsNullOrWhiteSpace(microsoftClientId)
+            && !string.IsNullOrWhiteSpace(microsoftSecret);
         return Result<SsoPublicConfigDto>.Success(new SsoPublicConfigDto
         {
-            Enabled = config.Connected
-                && !string.IsNullOrWhiteSpace(config.TenantId)
-                && !string.IsNullOrWhiteSpace(config.ClientId),
-            TenantId = config.TenantId,
-            ClientId = config.ClientId,
-            RedirectUri = config.RedirectUri,
+            Enabled = microsoftEnabled,
+            TenantId = microsoftEnabled ? microsoftTenant : null,
+            ClientId = microsoftEnabled ? microsoftClientId : null,
+            RedirectUri = SsoConfigParser.MicrosoftRedirectUri(notificationOptions.Value.AppBaseUrl),
+            MicrosoftEnabled = microsoftEnabled,
+            MicrosoftClientId = microsoftEnabled ? microsoftClientId : null,
+            MicrosoftTenantId = microsoftEnabled ? microsoftTenant : null,
+            MicrosoftRedirectUri = SsoConfigParser.MicrosoftRedirectUri(notificationOptions.Value.AppBaseUrl),
+            GoogleEnabled = !string.IsNullOrWhiteSpace(googleClientId)
+                && !string.IsNullOrWhiteSpace(googleSecret),
+            GoogleClientId = string.IsNullOrWhiteSpace(googleClientId) ? null : googleClientId,
+            GoogleRedirectUri = SsoConfigParser.GoogleRedirectUri(notificationOptions.Value.AppBaseUrl),
         });
+    }
+
+    private static SettingsDto ToPublicDto(Models.Entities.SystemSetting setting)
+    {
+        var dto = DtoMappers.ToDto(setting);
+        if (string.Equals(setting.SettingKey, SsoConfigParser.SettingKey, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(dto.SettingValue))
+        {
+            dto.SettingValue = SsoConfigParser.Redact(dto.SettingValue);
+        }
+
+        return dto;
+    }
+
+    private static string FirstNonEmpty(string? first, string? second)
+    {
+        return !string.IsNullOrWhiteSpace(first) ? first.Trim() : (second ?? string.Empty).Trim();
     }
 
     private static string? ParseTeamsWebhook(IReadOnlyList<SettingsDto> settings)
@@ -265,29 +306,4 @@ public class SettingsService(
         }
     }
 
-    private static (bool Connected, string? TenantId, string? ClientId, string? RedirectUri) ParseSsoConfig(
-        IReadOnlyList<SettingsDto> settings)
-    {
-        var raw = settings.FirstOrDefault(s => s.SettingKey == "Integration.SSO")?.SettingValue;
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return (false, null, null, null);
-        }
-
-        try
-        {
-            using var doc = JsonDocument.Parse(raw);
-            var root = doc.RootElement;
-            var connected = root.TryGetProperty("connected", out var connectedProp)
-                && connectedProp.ValueKind == JsonValueKind.True;
-            var tenantId = root.TryGetProperty("tenantId", out var tenantProp) ? tenantProp.GetString() : null;
-            var clientId = root.TryGetProperty("clientId", out var clientProp) ? clientProp.GetString() : null;
-            var redirectUri = root.TryGetProperty("redirectUri", out var redirectProp) ? redirectProp.GetString() : null;
-            return (connected, tenantId, clientId, redirectUri);
-        }
-        catch
-        {
-            return (false, null, null, null);
-        }
-    }
 }

@@ -41,7 +41,7 @@ export default {
   'login.faq.whatIsWfi.q': 'What is Workforce Intelligence?',
   'login.faq.whatIsWfi.a': 'Workforce Intelligence is an attendance management system that helps employees check in and out, apply for leave, and lets managers and HR review attendance, approvals, and workforce reports in one place.',
   'login.faq.signIn.q': 'How do I sign in to the application?',
-  'login.faq.signIn.a': 'Enter your company email address and password on this page, then click Sign In. If your organization has enabled Microsoft SSO, you can also use Sign in with Microsoft.',
+  'login.faq.signIn.a': 'Enter your company email address and password on this page, then click Sign In. If your organization has enabled single sign-on, you can also use Sign in with Microsoft or Sign in with Google.',
   'login.faq.forgotPassword.q': 'I forgot my password. What should I do?',
   'login.faq.forgotPassword.a': 'Click Forgot Password? below the sign-in form and follow the steps to reset your password using your registered email address.',
   'login.faq.attendance.q': 'How do I mark my daily attendance?',

@@ -14,6 +14,8 @@ namespace AttendanceSystem.Controllers;
 public sealed class AuthController(
     IMediator mediator,
     IAuthService authService,
+    IGoogleSsoService googleSsoService,
+    IMicrosoftSsoService microsoftSsoService,
     ISettingsService settingsService,
     ICurrentUserService currentUserService) : ControllerBase{
     [HttpPost("login")] // login endpoint POST /api/auth/login
@@ -157,5 +159,51 @@ public sealed class AuthController(
         }
 
         return Ok(ApiResponse<SsoPublicConfigDto>.Ok(result.Value!));
+    }
+
+    [HttpPost("google")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponseDto>), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ApiResponse<LoginResponseDto>>> GoogleLogin(
+        [FromBody] GoogleLoginRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var identityResult = await googleSsoService.ExchangeIdentityAsync(request, cancellationToken);
+        if (!identityResult.IsSuccess)
+        {
+            return Unauthorized(ApiResponse<LoginResponseDto>.Fail(identityResult.Error!));
+        }
+
+        var result = await authService.LoginWithExternalEmailAsync(identityResult.Value!, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return Unauthorized(ApiResponse<LoginResponseDto>.Fail(result.Error!));
+        }
+
+        return Ok(ApiResponse<LoginResponseDto>.Ok(result.Value!));
+    }
+
+    [HttpPost("microsoft")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<LoginResponseDto>), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ApiResponse<LoginResponseDto>>> MicrosoftLogin(
+        [FromBody] GoogleLoginRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var identityResult = await microsoftSsoService.ExchangeIdentityAsync(request, cancellationToken);
+        if (!identityResult.IsSuccess)
+        {
+            return Unauthorized(ApiResponse<LoginResponseDto>.Fail(identityResult.Error!));
+        }
+
+        var result = await authService.LoginWithExternalEmailAsync(identityResult.Value!, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return Unauthorized(ApiResponse<LoginResponseDto>.Fail(result.Error!));
+        }
+
+        return Ok(ApiResponse<LoginResponseDto>.Ok(result.Value!));
     }
 }

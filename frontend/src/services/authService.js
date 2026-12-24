@@ -176,7 +176,13 @@ export async function changePassword(currentPassword, newPassword) {
   return unwrapResponse(response);
 }
 
-export async function fetchSsoConfig() {
+export function clearSsoConfigCache() {
+  ssoConfigCache = null;
+  ssoConfigPromise = null;
+}
+
+export async function fetchSsoConfig(refresh = false) {
+  if (refresh) clearSsoConfigCache();
   if (ssoConfigCache) return ssoConfigCache;
   if (!ssoConfigPromise) {
     ssoConfigPromise = get('/api/auth/sso-config')
@@ -191,4 +197,188 @@ export async function fetchSsoConfig() {
       });
   }
   return ssoConfigPromise;
+}
+
+const GOOGLE_STATE_KEY = 'google_oauth_state';
+const GOOGLE_VERIFIER_KEY = 'google_pkce_verifier';
+
+function toBase64Url(bytes) {
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function randomBase64Url(byteLength) {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
+async function sha256Base64Url(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return toBase64Url(new Uint8Array(digest));
+}
+
+export async function startGoogleSignIn(config) {
+  const verifier = randomBase64Url(32);
+  const state = randomBase64Url(16);
+  sessionStorage.setItem(GOOGLE_VERIFIER_KEY, verifier);
+  sessionStorage.setItem(GOOGLE_STATE_KEY, state);
+  const challenge = await sha256Base64Url(verifier);
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  url.searchParams.set('client_id', config.googleClientId);
+  url.searchParams.set('redirect_uri', config.googleRedirectUri);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('scope', 'openid email profile');
+  url.searchParams.set('state', state);
+  url.searchParams.set('code_challenge', challenge);
+  url.searchParams.set('code_challenge_method', 'S256');
+  url.searchParams.set('prompt', 'select_account');
+  window.location.assign(url.toString());
+}
+
+let googleSignInTask = null;
+
+export function completeGoogleSignIn() {
+  if (!googleSignInTask) {
+    googleSignInTask = (async () => {
+      const callback = readGoogleCallback();
+      if (callback.error === 'access_denied') {
+        throw new Error('GOOGLE_CANCELLED');
+      }
+      if (!callback.stateMatches || !callback.code || !callback.verifier) {
+        throw new Error('GOOGLE_INCOMPLETE');
+      }
+      const config = await fetchSsoConfig(true);
+      if (!config?.googleRedirectUri) {
+        throw new Error('GOOGLE_NOT_CONFIGURED');
+      }
+      return loginWithGoogle(callback.code, callback.verifier, config.googleRedirectUri);
+    })().finally(() => {
+      googleSignInTask = null;
+    });
+  }
+  return googleSignInTask;
+}
+
+export function readGoogleCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const state = params.get('state');
+  const storedState = sessionStorage.getItem(GOOGLE_STATE_KEY);
+  const verifier = sessionStorage.getItem(GOOGLE_VERIFIER_KEY);
+  sessionStorage.removeItem(GOOGLE_STATE_KEY);
+  sessionStorage.removeItem(GOOGLE_VERIFIER_KEY);
+  return {
+    error: params.get('error'),
+    code: params.get('code'),
+    verifier,
+    stateMatches: Boolean(state) && state === storedState,
+  };
+}
+
+const MICROSOFT_STATE_KEY = 'microsoft_oauth_state';
+const MICROSOFT_VERIFIER_KEY = 'microsoft_pkce_verifier';
+
+export async function startMicrosoftSignIn(config) {
+  const verifier = randomBase64Url(32);
+  const state = randomBase64Url(16);
+  sessionStorage.setItem(MICROSOFT_VERIFIER_KEY, verifier);
+  sessionStorage.setItem(MICROSOFT_STATE_KEY, state);
+  const challenge = await sha256Base64Url(verifier);
+  const tenant = config.microsoftTenantId && !/^[0-9a-f-]{36}$/i.test(config.microsoftTenantId)
+    ? config.microsoftTenantId
+    : 'common';
+  const url = new URL(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize`);
+  url.searchParams.set('client_id', config.microsoftClientId);
+  url.searchParams.set('redirect_uri', config.microsoftRedirectUri);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('response_mode', 'query');
+  url.searchParams.set('scope', 'openid profile email');
+  url.searchParams.set('state', state);
+  url.searchParams.set('code_challenge', challenge);
+  url.searchParams.set('code_challenge_method', 'S256');
+  url.searchParams.set('prompt', 'select_account');
+  window.location.assign(url.toString());
+}
+
+function readMicrosoftCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const state = params.get('state');
+  const storedState = sessionStorage.getItem(MICROSOFT_STATE_KEY);
+  const verifier = sessionStorage.getItem(MICROSOFT_VERIFIER_KEY);
+  sessionStorage.removeItem(MICROSOFT_STATE_KEY);
+  sessionStorage.removeItem(MICROSOFT_VERIFIER_KEY);
+  return {
+    error: params.get('error'),
+    code: params.get('code'),
+    verifier,
+    stateMatches: Boolean(state) && state === storedState,
+  };
+}
+
+let microsoftSignInTask = null;
+
+export function completeMicrosoftSignIn() {
+  if (!microsoftSignInTask) {
+    microsoftSignInTask = (async () => {
+      const callback = readMicrosoftCallback();
+      if (callback.error === 'access_denied') {
+        throw new Error('MICROSOFT_CANCELLED');
+      }
+      if (!callback.stateMatches || !callback.code || !callback.verifier) {
+        throw new Error('MICROSOFT_INCOMPLETE');
+      }
+      const config = await fetchSsoConfig(true);
+      if (!config?.microsoftRedirectUri) {
+        throw new Error('MICROSOFT_NOT_CONFIGURED');
+      }
+      return loginWithMicrosoft(callback.code, callback.verifier, config.microsoftRedirectUri);
+    })().finally(() => {
+      microsoftSignInTask = null;
+    });
+  }
+  return microsoftSignInTask;
+}
+
+export async function loginWithMicrosoft(code, codeVerifier, redirectUri) {
+  try {
+    const response = await post('/api/auth/microsoft', { code, codeVerifier, redirectUri });
+    const envelope = response.data;
+    if (!envelope?.success || !envelope?.data?.accessToken) {
+      throw new Error(envelope?.message || 'Unable to sign in with Microsoft.');
+    }
+    const session = buildSessionFromLoginResponse(envelope.data, envelope.data.email);
+    saveAuthSession(session);
+    syncProfilePictureFromLogin(envelope.data);
+    invalidateEmployeeListCache();
+    return {
+      session,
+      dashboard: getDashboardRouteForRole(session.user.roleCode),
+    };
+  } catch (error) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
+export async function loginWithGoogle(code, codeVerifier, redirectUri) {
+  try {
+    const response = await post('/api/auth/google', {
+      code,
+      codeVerifier,
+      redirectUri,
+    });
+    const envelope = response.data;
+    if (!envelope?.success || !envelope?.data?.accessToken) {
+      throw new Error(envelope?.message || 'Unable to sign in with Google.');
+    }
+    const session = buildSessionFromLoginResponse(envelope.data, envelope.data.email);
+    saveAuthSession(session);
+    syncProfilePictureFromLogin(envelope.data);
+    invalidateEmployeeListCache();
+    return {
+      session,
+      dashboard: getDashboardRouteForRole(session.user.roleCode),
+    };
+  } catch (error) {
+    throw new Error(extractErrorMessage(error));
+  }
 }

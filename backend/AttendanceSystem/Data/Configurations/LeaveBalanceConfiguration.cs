@@ -24,7 +24,7 @@ public class LeaveBalanceConfiguration : IEntityTypeConfiguration<LeaveBalance>
 
         builder.HasIndex(e => new { e.EmployeeId, e.LeaveTypeId, e.BalanceYear }).IsUnique();
         builder.HasIndex(e => new { e.EmployeeId, e.BalanceYear })
-            .IncludeProperties(e => new { e.LeaveTypeId, e.EntitledDays, e.UsedDays });
+            .SqlServerInclude(e => new { e.LeaveTypeId, e.EntitledDays, e.UsedDays });
 
         builder.HasOne(e => e.Employee)
             .WithMany(emp => emp.LeaveBalances)

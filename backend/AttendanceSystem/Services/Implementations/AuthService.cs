@@ -7,6 +7,7 @@ using AttendanceSystem.Helpers;
 using AttendanceSystem.Models.Entities;
 using AttendanceSystem.Models.Enums;
 using AttendanceSystem.Helpers.Notifications;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,6 +17,8 @@ namespace AttendanceSystem.Services.Implementations;
 public class AuthService(
     IUserRepository userRepository,
     IRoleRepository roleRepository,
+    IEmployeeRepository employeeRepository,
+    IDepartmentRepository departmentRepository,
     IPasswordHasher passwordHasher,
     ITokenService tokenService,
     ICurrentUserService currentUserService,
@@ -85,6 +88,59 @@ public class AuthService(
             logger.LogError(ex, "Login failed for {Email}", request.Email);
             return Result<LoginResponseDto>.Failure(
                 "Unable to sign in at this time. Please contact Newmark IT support.");
+        }
+    }
+
+    public async Task<Result<LoginResponseDto>> LoginWithExternalEmailAsync(
+        GoogleIdentity identity,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var email = identity.Email?.Trim();
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return Result<LoginResponseDto>.Failure("Google did not provide an email address.");
+            }
+
+            var userWithRoles = await userRepository.GetForLoginAsync(email, cancellationToken);
+            if (userWithRoles is null)
+            {
+                var created = await ProvisionGoogleUserAsync(identity, email, cancellationToken);
+                if (!created.IsSuccess)
+                {
+                    return Result<LoginResponseDto>.Failure(created.Error!);
+                }
+
+                userWithRoles = await userRepository.GetForLoginAsync(email, cancellationToken);
+                if (userWithRoles is null)
+                {
+                    return Result<LoginResponseDto>.Failure("Unable to open your account after Google sign-in.");
+                }
+            }
+
+            var statusResult = ValidateAccountStatus(userWithRoles);
+            if (!statusResult.IsSuccess)
+            {
+                return Result<LoginResponseDto>.Failure(statusResult.Error!);
+            }
+
+            userWithRoles.FailedLoginAttempts = 0;
+            userWithRoles.LockedUntil = null;
+            userWithRoles.LastLoginAt = DateTime.UtcNow;
+            userRepository.Update(userWithRoles);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var tokens = tokenService.GenerateTokens(AuthUserMapper.ToTokenContext(userWithRoles));
+            var response = AuthUserMapper.ToLoginResponse(userWithRoles, tokens);
+            logger.LogInformation("User {Email} signed in with Google", userWithRoles.Email);
+            return Result<LoginResponseDto>.Success(response);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Google sign-in failed for {Email}", identity.Email);
+            return Result<LoginResponseDto>.Failure(
+                "Unable to sign in with Google at this time. Please try again.");
         }
     }
 
@@ -360,6 +416,115 @@ public class AuthService(
             logger.LogError(ex, "Failed to update profile picture");
             return Result<CurrentUserDto>.Failure("Unable to update profile picture.");
         }
+    }
+
+    private async Task<Result> ProvisionGoogleUserAsync(
+        GoogleIdentity identity,
+        string email,
+        CancellationToken cancellationToken)
+    {
+        var role = await roleRepository.GetByCodeAsync("employee", cancellationToken);
+        if (role is null)
+        {
+            return Result.Failure("The employee role is not available, so a new Google account cannot be created.");
+        }
+
+        var department = await departmentRepository.Query()
+            .Where(d => !d.IsDeleted)
+            .OrderBy(d => d.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (department is null)
+        {
+            return Result.Failure("No department is available, so a new Google account cannot be created.");
+        }
+
+        var username = await BuildUniqueUsernameAsync(email, cancellationToken);
+        var user = new User
+        {
+            PublicId = Guid.NewGuid(),
+            Username = username,
+            Email = email,
+            PasswordHash = passwordHasher.HashPassword(Guid.NewGuid().ToString("N") + "!Aa1"),
+            FirstName = identity.FirstName,
+            LastName = identity.LastName,
+            Status = UserStatus.Active,
+            CreatedAt = DateTime.UtcNow,
+        };
+        user.UserRoles.Add(new UserRole
+        {
+            RoleId = role.Id,
+            EffectiveFrom = DateOnly.FromDateTime(DateTime.UtcNow),
+            IsActive = true,
+            AssignedAt = DateTime.UtcNow,
+        });
+
+        await userRepository.AddAsync(user, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var existingEmployee = await employeeRepository.Query()
+            .FirstOrDefaultAsync(e => !e.IsDeleted && e.Email.ToLower() == email.ToLower(), cancellationToken);
+        if (existingEmployee is not null)
+        {
+            existingEmployee.UserId = user.Id;
+            employeeRepository.Update(existingEmployee);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Linked Google user {Email} to an existing employee", email);
+            return Result.Success();
+        }
+
+        var employeeCode = await BuildEmployeeCodeAsync(cancellationToken);
+        await employeeRepository.AddAsync(new Employee
+        {
+            PublicId = Guid.NewGuid(),
+            UserId = user.Id,
+            EmployeeCode = employeeCode,
+            FirstName = identity.FirstName,
+            LastName = identity.LastName,
+            Email = email,
+            DepartmentId = department.Id,
+            JoiningDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            EmploymentStatus = EmploymentStatus.Active,
+            EmploymentType = EmploymentType.FullTime,
+            JobTitle = "Employee",
+            CreatedAt = DateTime.UtcNow,
+        }, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Created Google user {Email} with the employee role", email);
+        return Result.Success();
+    }
+
+    private async Task<string> BuildUniqueUsernameAsync(string email, CancellationToken cancellationToken)
+    {
+        var candidate = email.Length <= 64 ? email : email.Split('@')[0];
+        if (candidate.Length > 64)
+        {
+            candidate = candidate[..64];
+        }
+
+        if (!await userRepository.Query().AnyAsync(u => u.Username == candidate, cancellationToken))
+        {
+            return candidate;
+        }
+
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var trimmed = candidate.Length > 57 ? candidate[..57] : candidate;
+        return $"{trimmed}-{suffix}";
+    }
+
+    private async Task<string> BuildEmployeeCodeAsync(CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var code = "G" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+            var exists = await employeeRepository.Query().AnyAsync(e => e.EmployeeCode == code, cancellationToken);
+            if (!exists)
+            {
+                return code;
+            }
+        }
+
+        return "G" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
     }
 
     private static string? ResolveLoginIdentifier(LoginRequestDto request)
