@@ -23,8 +23,9 @@ public static class InfrastructureServiceExtensions
 
         if (IsPostgres(connectionString))
         {
+            var postgresConnection = PostgresConnectionStrings.Normalize(connectionString);
             services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseNpgsql(connectionString, postgres => postgres.EnableRetryOnFailure(maxRetryCount: 3)));
+                options.UseNpgsql(postgresConnection, postgres => postgres.EnableRetryOnFailure(maxRetryCount: 3)));
         }
         else
         {
