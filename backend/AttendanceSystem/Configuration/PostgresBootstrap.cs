@@ -21,7 +21,7 @@ public static class PostgresBootstrap
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.EnsureCreatedAsync();
         await AlignTimestampColumnsAsync(db);
-        await SeedAsync(scope.ServiceProvider, configuration);
+        await SeedAsync(scope.ServiceProvider);
     }
 
     private static async Task AlignTimestampColumnsAsync(ApplicationDbContext db)
@@ -48,7 +48,7 @@ public static class PostgresBootstrap
             """);
     }
 
-    private static async Task SeedAsync(IServiceProvider services, IConfiguration configuration)
+    private static async Task SeedAsync(IServiceProvider services)
     {
         var db = services.GetRequiredService<ApplicationDbContext>();
         var now = DateTime.UtcNow;
@@ -78,37 +78,105 @@ public static class PostgresBootstrap
         }
 
         await SeedAccessAsync(db, now);
-
-        var password = configuration["Bootstrap:AdminPassword"];
-        if (string.IsNullOrWhiteSpace(password) || await db.Users.AnyAsync())
-        {
-            return;
-        }
-
-        var adminRole = await db.Roles.FirstAsync(role => role.RoleCode == RoleCodes.AdminPortal);
-        var hasher = services.GetRequiredService<IPasswordHasher>();
-        var admin = new User
-        {
-            PublicId = Guid.NewGuid(),
-            Username = "admin",
-            Email = "admin@wfims.local",
-            PasswordHash = hasher.HashPassword(password),
-            FirstName = "WFIMS",
-            LastName = "Admin",
-            Status = UserStatus.Active,
-            CreatedAt = now,
-            RowVersion = [1],
-        };
-        admin.UserRoles.Add(new UserRole
-        {
-            RoleId = adminRole.Id,
-            EffectiveFrom = DateOnly.FromDateTime(now),
-            IsActive = true,
-            AssignedAt = now,
-        });
-        db.Users.Add(admin);
-        await db.SaveChangesAsync();
+        await SeedPortalUsersAsync(db, services.GetRequiredService<IPasswordHasher>(), now);
     }
+
+    private static readonly PortalAccount[] PortalUsers =
+    [
+        new("admin", "admin@wfims.local", "WFIMS", "Admin", RoleCodes.AdminPortal, "Admin@123", "ADM001", "Administrator"),
+        new("hr", "hr@wfims.local", "HR", "User", RoleCodes.HrPortal, "Hr@123", "HR001", "HR"),
+        new("manager", "manager@wfims.local", "Manager", "User", RoleCodes.ManagerPortal, "Manager@123", "MGR001", "Manager"),
+        new("employee", "employee@wfims.local", "Employee", "User", RoleCodes.EmployeePortal, "Employee@123", "EMP001", "Employee"),
+    ];
+
+    private static async Task SeedPortalUsersAsync(ApplicationDbContext db, IPasswordHasher hasher, DateTime now)
+    {
+        var department = await db.Departments.OrderBy(item => item.Id).FirstAsync();
+        var roles = await db.Roles.ToListAsync();
+        var usernames = PortalUsers.Select(account => account.Username).ToArray();
+        var emails = PortalUsers.Select(account => account.Email).ToArray();
+        var users = await db.Users.Include(user => user.UserRoles).Where(user => usernames.Contains(user.Username)).ToListAsync();
+        var employees = await db.Employees.Where(employee => emails.Contains(employee.Email)).ToListAsync();
+
+        foreach (var account in PortalUsers)
+        {
+            var role = roles.First(item => item.RoleCode == account.RoleCode);
+            var user = users.FirstOrDefault(item => item.Username == account.Username);
+            if (user is null)
+            {
+                user = new User
+                {
+                    PublicId = Guid.NewGuid(),
+                    Username = account.Username,
+                    Email = account.Email,
+                    PasswordHash = hasher.HashPassword(account.Password),
+                    FirstName = account.FirstName,
+                    LastName = account.LastName,
+                    Status = UserStatus.Active,
+                    CreatedAt = now,
+                    RowVersion = [1],
+                };
+                user.UserRoles.Add(new UserRole
+                {
+                    RoleId = role.Id,
+                    EffectiveFrom = DateOnly.FromDateTime(now),
+                    IsActive = true,
+                    AssignedAt = now,
+                });
+                db.Users.Add(user);
+                await db.SaveChangesAsync();
+            }
+            else if (!hasher.VerifyPassword(account.Password, user.PasswordHash))
+            {
+                user.PasswordHash = hasher.HashPassword(account.Password);
+                user.FailedLoginAttempts = 0;
+                user.LockedUntil = null;
+                user.Status = UserStatus.Active;
+                if (!user.UserRoles.Any(userRole => userRole.IsActive && userRole.RoleId == role.Id))
+                {
+                    user.UserRoles.Add(new UserRole
+                    {
+                        RoleId = role.Id,
+                        EffectiveFrom = DateOnly.FromDateTime(now),
+                        IsActive = true,
+                        AssignedAt = now,
+                    });
+                }
+                await db.SaveChangesAsync();
+            }
+
+            if (employees.All(employee => !string.Equals(employee.Email, account.Email, StringComparison.OrdinalIgnoreCase)))
+            {
+                db.Employees.Add(new Employee
+                {
+                    PublicId = Guid.NewGuid(),
+                    UserId = user.Id,
+                    EmployeeCode = account.EmployeeCode,
+                    FirstName = account.FirstName,
+                    LastName = account.LastName,
+                    Email = account.Email,
+                    DepartmentId = department.Id,
+                    JoiningDate = DateOnly.FromDateTime(now),
+                    EmploymentStatus = EmploymentStatus.Active,
+                    EmploymentType = EmploymentType.FullTime,
+                    JobTitle = account.JobTitle,
+                    CreatedAt = now,
+                    RowVersion = [1],
+                });
+                await db.SaveChangesAsync();
+            }
+        }
+    }
+
+    private sealed record PortalAccount(
+        string Username,
+        string Email,
+        string FirstName,
+        string LastName,
+        string RoleCode,
+        string Password,
+        string EmployeeCode,
+        string JobTitle);
 
     private static async Task SeedAccessAsync(ApplicationDbContext db, DateTime now)
     {
