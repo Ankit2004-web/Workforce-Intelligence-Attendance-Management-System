@@ -1,3 +1,5 @@
+using AttendanceSystem.Configuration;
+using AttendanceSystem.Data;
 using AttendanceSystem.Repositories.Interfaces;
 using AttendanceSystem.Helpers.Mappings;
 using AttendanceSystem.Models.Common;
@@ -13,8 +15,11 @@ namespace AttendanceSystem.Services.Implementations;
 public class UserService(
     IUserRepository userRepository,
     IRoleRepository roleRepository,
+    IEmployeeRepository employeeRepository,
+    IDepartmentRepository departmentRepository,
     IPasswordHasher passwordHasher,
     IUnitOfWork unitOfWork,
+    ApplicationDbContext database,
     ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<PaginatedResult<UserDto>>> GetUsersAsync(
@@ -44,7 +49,7 @@ public class UserService(
                     || u.LastName.Contains(term));
             }
 
-            query = query.OrderBy(u => u.Email);
+            query = query.OrderByDescending(u => u.CreatedAt).ThenBy(u => u.Email);
 
             var totalCount = await query.CountAsync(cancellationToken);
             var users = await query
@@ -166,10 +171,13 @@ public class UserService(
                 return Result<UserDto>.Failure("A user with this username or email already exists.");
             }
 
+            var roleKey = request.RoleCode.Trim();
+            var rolePublicId = Guid.TryParse(roleKey, out var parsedRoleId) ? parsedRoleId : Guid.Empty;
             var role = await roleRepository.Query()
                 .FirstOrDefaultAsync(
-                    r => r.RoleCode == request.RoleCode.Trim()
-                        || r.RoleName == request.RoleCode.Trim(),
+                    r => r.RoleCode == roleKey
+                        || r.RoleName == roleKey
+                        || (rolePublicId != Guid.Empty && r.PublicId == rolePublicId),
                     cancellationToken);
             if (role is null)
             {
@@ -187,6 +195,7 @@ public class UserService(
                 Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
                 Status = UserStatus.Active,
                 CreatedAt = DateTime.UtcNow,
+                RowVersion = [1],
             };
 
             user.UserRoles.Add(new UserRole
@@ -199,6 +208,7 @@ public class UserService(
 
             await userRepository.AddAsync(user, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
+            await EnsureEmployeeRecordAsync(user, role, cancellationToken);
 
             var created = await userRepository.Query()
                 .Include(u => u.UserRoles)
@@ -290,5 +300,86 @@ public class UserService(
             logger.LogError(ex, "Failed to update user {PublicId}", publicId);
             return Result<UserDto>.Failure("Unable to update user.");
         }
+    }
+
+    private async Task EnsureEmployeeRecordAsync(User user, Role role, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await LinkEmployeeRecordAsync(user, role, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "User {Email} was created, but the employee row could not be saved.", user.Email);
+        }
+    }
+
+    private async Task LinkEmployeeRecordAsync(User user, Role role, CancellationToken cancellationToken)
+    {
+        var email = user.Email.Trim();
+        var existing = await employeeRepository.Query()
+            .FirstOrDefaultAsync(
+                employee => employee.UserId == user.Id
+                    || employee.Email.ToLower() == email.ToLower(),
+                cancellationToken);
+
+        if (existing is not null)
+        {
+            if (!existing.UserId.HasValue)
+            {
+                existing.UserId = user.Id;
+                employeeRepository.Update(existing);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
+            return;
+        }
+
+        var department = await departmentRepository.Query()
+            .OrderBy(item => item.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (department is null)
+        {
+            logger.LogWarning("Created user {Email} without an employee row because no department exists.", user.Email);
+            return;
+        }
+
+        var employee = new Employee
+        {
+            PublicId = Guid.NewGuid(),
+            UserId = user.Id,
+            EmployeeCode = await NextEmployeeCodeAsync(cancellationToken),
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = email,
+            Phone = user.Phone,
+            DepartmentId = department.Id,
+            JoiningDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            EmploymentStatus = EmploymentStatus.Active,
+            EmploymentType = EmploymentType.FullTime,
+            JobTitle = role.RoleName,
+            CreatedAt = DateTime.UtcNow,
+            RowVersion = [1],
+        };
+
+        await employeeRepository.AddAsync(employee, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await WorkforceContinuity.EnsureAsync(database, DateTime.UtcNow, cancellationToken);
+    }
+
+    private async Task<string> NextEmployeeCodeAsync(CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var code = "E" + Guid.NewGuid().ToString("N")[..7].ToUpperInvariant();
+            var exists = await employeeRepository.Query()
+                .AnyAsync(employee => employee.EmployeeCode == code, cancellationToken);
+            if (!exists)
+            {
+                return code;
+            }
+        }
+
+        return "E" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
     }
 }

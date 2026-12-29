@@ -6,6 +6,7 @@ import { mapEmployeeFromApi } from '../mappers/apiMappers';
 
 const EMPLOYEE_LIST_CACHE_TTL_MS = 5 * 60_000;
 let employeeListCache = null;
+let employeeListRequest = 0;
 
 function getEmployeeListCacheKey(pageNumber, pageSize, search) {
   return `${pageNumber}|${pageSize}|${search?.trim() ?? ''}`;
@@ -25,7 +26,15 @@ export async function fetchEmployees(pageNumber = 1, pageSize = 100, search) {
 
   if (search?.trim()) params.search = search.trim();
 
+  const requestId = employeeListRequest;
   const response = await get('/api/employees', { params });
+  if (requestId !== employeeListRequest) {
+    const data = unwrapResponse(response);
+    return {
+      ...data,
+      items: (data.items ?? []).map(mapEmployeeFromApi),
+    };
+  }
 
   const data = unwrapResponse(response);
 
@@ -55,6 +64,7 @@ export async function fetchEmployee(publicId) {
 
 export function invalidateEmployeeListCache() {
   employeeListCache = null;
+  employeeListRequest += 1;
 }
 
 export async function importEmployees(rows) {

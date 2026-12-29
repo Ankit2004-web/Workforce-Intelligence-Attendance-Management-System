@@ -87,6 +87,11 @@ public static class DtoMappers
                 .Select(ur => ur.Role.RoleName)
                 .Distinct()
                 .ToList(),
+            PrimaryRoleCode = user.UserRoles
+                .Where(ur => ur.IsActive)
+                .Select(ur => ur.Role.RoleCode)
+                .FirstOrDefault(),
+            CreatedAt = user.CreatedAt,
             LastLoginAt = user.LastLoginAt
         };
     }

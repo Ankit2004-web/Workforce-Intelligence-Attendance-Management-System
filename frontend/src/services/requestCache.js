@@ -15,6 +15,10 @@ export function getCachedRequest(key, ttlMs, fetcher) {
   const promise = Promise.resolve()
     .then(fetcher)
     .then((data) => {
+      const current = cache.get(key);
+      if (current?.promise !== promise) {
+        return data;
+      }
       cache.set(key, { loadedAt: Date.now(), data, promise: null });
       return data;
     })

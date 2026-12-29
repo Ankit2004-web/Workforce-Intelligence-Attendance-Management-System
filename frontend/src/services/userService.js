@@ -2,6 +2,7 @@ import { get, patch, post, put } from './apiClient';
 import { unwrapResponse } from './apiUtils';
 import { mapUserFromApi } from '../mappers/apiMappers';
 import { getCachedRequest, invalidateRequestCache } from './requestCache';
+import { invalidateEmployeeListCache } from './employeeService';
 
 const USERS_LIST_CACHE_TTL_MS = 2 * 60_000;
 
@@ -38,6 +39,7 @@ export async function createUser(payload) {
     roleCode: payload.roleCode,
   });
   invalidateRequestCache('users:');
+  invalidateEmployeeListCache();
   return mapUserFromApi(unwrapResponse(response));
 }
 

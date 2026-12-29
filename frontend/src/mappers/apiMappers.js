@@ -149,6 +149,7 @@ function normalizeStatus(value) {
 function toTitleCase(value, fallback = '—') {
   if (!value) return fallback;
   const text = String(value).replace(/[_-]/g, ' ');
+  if (text.length <= 3 && text === text.toUpperCase()) return text;
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 }
 

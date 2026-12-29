@@ -44,6 +44,7 @@ function UsersPage() {
   const [formMode, setFormMode] = useState('create');
   const [editingUser, setEditingUser] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     setSearch(searchParams.get('q') ?? '');
@@ -142,15 +143,20 @@ function UsersPage() {
   const handleAddUser = () => {
     setFormMode('create');
     setEditingUser(null);
+    setFormError('');
     setFormOpen(true);
   };
 
   const handleFormSubmit = async (form) => {
     setSubmitting(true);
+    setFormError('');
     try {
       if (formMode === 'create') {
         const created = await createUser(form);
-        setUsers((prev) => [...prev, created]);
+        setSearch('');
+        setRole(ALL_ROLES_FILTER);
+        setStatus(ALL_STATUSES_FILTER);
+        setUsers((prev) => [created, ...prev.filter((user) => user.id !== created.id)]);
         showToast(t('userMgmt.userCreated', { name: created.name }));
       } else if (editingUser) {
         const updated = await updateUser(editingUser.publicId ?? editingUser.id, form);
@@ -160,7 +166,9 @@ function UsersPage() {
       setFormOpen(false);
       setEditingUser(null);
     } catch (err) {
-      showToast(getErrorMessage(err, t('userMgmt.saveUserError')));
+      const message = getErrorMessage(err, t('userMgmt.saveUserError'));
+      setFormError(message);
+      showToast(message);
     } finally {
       setSubmitting(false);
     }
@@ -255,8 +263,10 @@ function UsersPage() {
         onCancel={() => {
           setFormOpen(false);
           setEditingUser(null);
+          setFormError('');
         }}
         submitting={submitting}
+        error={formError}
       />
     </div>
   );

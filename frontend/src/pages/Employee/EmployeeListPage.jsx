@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader, FilterPanel, EmployeeTable, DepartmentBadge } from '../../components';
 import ExportIcon from '../../components/ExportIcon';
 import {
-  DEPARTMENTS,
   EMPLOYMENT_STATUSES,
   getDepartmentColor,
   EMPLOYMENT_TYPE_KEYS,
@@ -188,6 +187,11 @@ function EmployeeListPage() {
     }
   };
 
+  const departmentChoices = useMemo(() => {
+    const names = [...new Set(employees.map((employee) => employee.department).filter(Boolean))];
+    return names.sort((a, b) => a.localeCompare(b));
+  }, [employees]);
+
   const filteredData = useMemo(() => {
     let result = [...employees];
 
@@ -275,7 +279,7 @@ function EmployeeListPage() {
             onChange: setDepartment,
             options: [
               { value: '', label: t('filter.allDepartments') },
-              ...DEPARTMENTS.map((d) => ({ value: d, label: t(DEPT_KEYS[d] ?? d, d) })),
+              ...departmentChoices.map((d) => ({ value: d, label: t(DEPT_KEYS[d] ?? d, d) })),
             ],
           },
           {

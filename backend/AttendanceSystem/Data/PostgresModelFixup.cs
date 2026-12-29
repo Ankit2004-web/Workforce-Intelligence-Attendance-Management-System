@@ -20,6 +20,8 @@ internal static class PostgresModelFixup
                     property.SetColumnType("bytea");
                     property.IsConcurrencyToken = false;
                     property.ValueGenerated = ValueGenerated.Never;
+                    property.SetBeforeSaveBehavior(PropertySaveBehavior.Save);
+                    property.SetAfterSaveBehavior(PropertySaveBehavior.Save);
                 }
             }
 

@@ -20,5 +20,10 @@ public class UserDto
 
     public IReadOnlyList<string> Roles { get; set; } = [];
 
+    /// <summary>Portal role code, e.g. employee, manager, hr, admin.</summary>
+    public string? PrimaryRoleCode { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
     public DateTime? LastLoginAt { get; set; }
 }

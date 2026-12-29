@@ -61,7 +61,7 @@ public class EmployeeService(
                     || (e.Manager != null && (e.Manager.FirstName + " " + e.Manager.LastName).Contains(term)));
             }
 
-            query = query.OrderBy(e => e.EmployeeCode);
+            query = query.OrderByDescending(e => e.CreatedAt).ThenBy(e => e.EmployeeCode);
 
             var totalCount = await query.CountAsync(cancellationToken);
             var employees = await query
@@ -213,7 +213,8 @@ public class EmployeeService(
                 EmploymentStatus = EmploymentStatus.Active,
                 EmploymentType = DtoMappers.ParseEmploymentType(request.EmploymentType),
                 WorkingShiftTemplateId = shiftResult.Value,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                RowVersion = [1],
             };
 
             await employeeRepository.AddAsync(employee, cancellationToken);

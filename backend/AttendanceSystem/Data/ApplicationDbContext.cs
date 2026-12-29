@@ -1,4 +1,5 @@
-﻿using AttendanceSystem.Models.Entities;
+﻿using AttendanceSystem.Models.Common;
+using AttendanceSystem.Models.Entities;
 using AttendanceSystem.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,5 +69,34 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         }
 
         base.OnModelCreating(modelBuilder);//Calls the parent EF Core configuration.
+    }
+
+    public override int SaveChanges()
+    {
+        StampPostgresRowVersions();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        StampPostgresRowVersions();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void StampPostgresRowVersions()
+    {
+        if (!Database.IsNpgsql())
+        {
+            return;
+        }
+
+        foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
+        {
+            if (entry.State == EntityState.Added
+                && (entry.Entity.RowVersion is null || entry.Entity.RowVersion.Length == 0))
+            {
+                entry.Entity.RowVersion = [1];
+            }
+        }
     }
 }

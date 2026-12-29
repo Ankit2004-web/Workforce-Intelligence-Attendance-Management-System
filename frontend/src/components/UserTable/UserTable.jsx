@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import RoleBadge from '../RoleBadge';
 import UserStatusBadge from '../UserStatusBadge';
 import ProfileAvatar from '../ProfileAvatar/ProfileAvatar';
@@ -19,6 +19,11 @@ function UserTable({
   const [page, setPage] = useState(1);
   const pageSize = 8;
   const resolvedEmptyMessage = emptyMessage ?? t('userMgmt.noUsersFound');
+
+  const leadId = users[0]?.id;
+  useEffect(() => {
+    setPage(1);
+  }, [leadId]);
 
   const paginated = useMemo(() => {
     const start = (page - 1) * pageSize;

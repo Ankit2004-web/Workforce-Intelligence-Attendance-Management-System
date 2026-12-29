@@ -19,7 +19,7 @@ const ROLE_NAME_KEYS = {
   admin: 'enum.role.admin',
 };
 
-function UserFormModal({ isOpen, mode, user, roles, onSubmit, onCancel, submitting }) {
+function UserFormModal({ isOpen, mode, user, roles, onSubmit, onCancel, submitting, error }) {
   const { t } = useTranslation();
   const [form, setForm] = useState(EMPTY_FORM);
   const isEdit = mode === 'edit';
@@ -68,6 +68,7 @@ function UserFormModal({ isOpen, mode, user, roles, onSubmit, onCancel, submitti
           {isEdit ? t('userMgmt.editUser') : t('userMgmt.addUser')}
         </h3>
         <form className="um-form-modal__form" onSubmit={handleSubmit}>
+          {error && <div className="auth-alert auth-alert--error" role="alert">{error}</div>}
           <div className="um-form-modal__grid">
             <label className="um-form-modal__field">
               <span>{t('userMgmt.firstName')}</span>

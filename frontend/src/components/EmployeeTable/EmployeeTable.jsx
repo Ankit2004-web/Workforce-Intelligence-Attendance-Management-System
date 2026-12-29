@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import StatusBadge from '../StatusBadge';
 import { getStatusVariant } from '../../constants/employeeConstants';
 import { useTranslation } from '../../context/LanguageContext';
@@ -48,6 +48,11 @@ function EmployeeTable({
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const pageSize = 8;
+
+  const leadId = data[0]?.id;
+  useEffect(() => {
+    setPage(1);
+  }, [leadId]);
 
   const paginatedData = useMemo(() => {
     const start = (page - 1) * pageSize;
