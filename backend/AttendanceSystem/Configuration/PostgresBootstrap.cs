@@ -79,6 +79,90 @@ public static class PostgresBootstrap
 
         await SeedAccessAsync(db, now);
         await SeedPortalUsersAsync(db, services.GetRequiredService<IPasswordHasher>(), now);
+        await SeedLeaveBalancesAsync(db, now);
+    }
+
+    private static readonly (string Code, string Name, decimal Days)[] LeaveCatalog =
+    [
+        ("CASUAL", "Casual Leave", 9m),
+        ("EARNED", "Earned Leave", 15m),
+        ("SICK", "Sick Leave", 9m),
+        ("FLOATER", "Floater Holiday", 2m),
+        ("BEREAVEMENT", "Bereavement Leave", 5m),
+        ("PATERNITY", "Paternity Leave", 5m),
+        ("MATERNITY", "Maternity Leave", 5m),
+    ];
+
+    private static async Task SeedLeaveBalancesAsync(ApplicationDbContext db, DateTime now)
+    {
+        var existingTypes = await db.LeaveTypes.ToListAsync();
+        foreach (var item in LeaveCatalog)
+        {
+            if (existingTypes.Any(type => type.LeaveTypeCode == item.Code))
+            {
+                continue;
+            }
+
+            var created = new LeaveType
+            {
+                LeaveTypeCode = item.Code,
+                LeaveTypeName = item.Name,
+                IsPaid = true,
+                MaxDaysPerYear = item.Days,
+                RequiresApproval = true,
+                IsActive = true,
+            };
+            db.LeaveTypes.Add(created);
+            existingTypes.Add(created);
+        }
+
+        await db.SaveChangesAsync();
+
+        var year = now.Year;
+        var employees = await db.Employees.Select(employee => new { employee.Id, employee.Gender }).ToListAsync();
+        var existingBalances = await db.LeaveBalances
+            .Where(balance => balance.BalanceYear == year)
+            .Select(balance => new { balance.EmployeeId, balance.LeaveTypeId })
+            .ToListAsync();
+        var owned = existingBalances.Select(balance => (balance.EmployeeId, balance.LeaveTypeId)).ToHashSet();
+
+        foreach (var employee in employees)
+        {
+            foreach (var type in existingTypes.Where(type => LeaveApplies(type.LeaveTypeCode, employee.Gender)))
+            {
+                if (!owned.Add((employee.Id, type.Id)))
+                {
+                    continue;
+                }
+
+                var days = LeaveCatalog.FirstOrDefault(item => item.Code == type.LeaveTypeCode).Days;
+                db.LeaveBalances.Add(new LeaveBalance
+                {
+                    EmployeeId = employee.Id,
+                    LeaveTypeId = type.Id,
+                    BalanceYear = year,
+                    EntitledDays = days == 0 ? type.MaxDaysPerYear ?? 0 : days,
+                    UsedDays = 0,
+                    PendingDays = 0,
+                    CarriedForwardDays = 0,
+                    UpdatedAt = now,
+                    RowVersion = [1],
+                });
+            }
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static bool LeaveApplies(string leaveTypeCode, string? gender)
+    {
+        var isFemale = string.Equals(gender, "Female", StringComparison.OrdinalIgnoreCase);
+        if (isFemale && leaveTypeCode == "PATERNITY")
+        {
+            return false;
+        }
+
+        return isFemale || leaveTypeCode != "MATERNITY";
     }
 
     private static readonly PortalAccount[] PortalUsers =
