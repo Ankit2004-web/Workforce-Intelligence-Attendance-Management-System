@@ -100,12 +100,35 @@ public sealed class JwtTokenService(
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
+        foreach (var code in context.RoleCodes)
+        {
+            var portalRole = PortalRoleClaim(code);
+            if (portalRole is null || context.Roles.Contains(portalRole, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            claims.Add(new Claim(ClaimTypes.Role, portalRole));
+        }
+
         foreach (var permission in context.Permissions)
         {
             claims.Add(new Claim(AuthClaimTypes.Permission, permission));
         }
 
         return claims;
+    }
+
+    private static string? PortalRoleClaim(string roleCode)
+    {
+        return roleCode.Trim().ToLowerInvariant() switch
+        {
+            "admin" => "Admin",
+            "hr" => "HR",
+            "manager" => "Manager",
+            "employee" => "Employee",
+            _ => null,
+        };
     }
 
     private static List<Claim> BuildRefreshClaims(AuthTokenContext context)

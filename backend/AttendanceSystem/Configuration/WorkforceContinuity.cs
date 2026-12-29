@@ -1,5 +1,6 @@
 using AttendanceSystem.Data;
 using AttendanceSystem.Models.Entities;
+using AttendanceSystem.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace AttendanceSystem.Configuration;
@@ -33,10 +34,97 @@ public static class WorkforceContinuity
         DateTime asOf,
         CancellationToken cancellationToken = default)
     {
+        await EnsureReferenceDataAsync(db, asOf, cancellationToken);
         await EnsureLeaveTypesAsync(db, cancellationToken);
         await EnsureLeaveYearAsync(db, asOf.Year, asOf, cancellationToken);
         await EnsureLeaveYearAsync(db, asOf.Year + 1, asOf, cancellationToken);
         await EnsureShiftsAsync(db, asOf, cancellationToken);
+    }
+
+    private static async Task EnsureReferenceDataAsync(
+        ApplicationDbContext db,
+        DateTime asOf,
+        CancellationToken cancellationToken)
+    {
+        if (!await db.Locations.AnyAsync(cancellationToken))
+        {
+            db.Locations.Add(new Location
+            {
+                PublicId = Guid.NewGuid(),
+                LocationCode = "BLR",
+                LocationName = "Bengaluru",
+                TimeZoneId = "Asia/Kolkata",
+                IsActive = true,
+                CreatedAt = asOf,
+                RowVersion = Stamp(db),
+            });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (!await db.LeavePolicies.AnyAsync(policy => policy.Status == "Published", cancellationToken))
+        {
+            var policy = new LeavePolicy
+            {
+                PolicyVersion = 1,
+                AnnualLeaveDays = 15,
+                SickLeaveDays = 9,
+                CarryForwardMaxDays = 5,
+                ApprovalLevels = 1,
+                Status = "Published",
+                PublishedAt = asOf,
+                CreatedAt = asOf,
+            };
+            var order = 1;
+            foreach (var item in LeaveCatalog)
+            {
+                policy.Rules.Add(new LeavePolicyRule
+                {
+                    LeaveTypeCode = item.Code,
+                    LeaveTypeName = item.Name,
+                    MaxDaysPerYear = item.Days,
+                    IsActive = true,
+                    DisplayOrder = order++,
+                });
+            }
+
+            db.LeavePolicies.Add(policy);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        var notificationTypes = new (string Code, string Name, NotificationCategory Category, string Route)[]
+        {
+            ("CHECK_IN_REMINDER", "Check-In Reminder", NotificationCategory.Attendance, "/attendance"),
+            ("MISSED_CHECKOUT", "Missed Check-Out", NotificationCategory.Attendance, "/attendance"),
+            ("LATE_ARRIVAL", "Late Arrival", NotificationCategory.Attendance, "/attendance/history"),
+            ("LEAVE_APPROVED", "Leave Approved", NotificationCategory.Leave, "/leave/history"),
+            ("LEAVE_REJECTED", "Leave Rejected", NotificationCategory.Leave, "/leave/history"),
+            ("LEAVE_PENDING", "Leave Pending", NotificationCategory.Leave, "/leave/approval"),
+            ("SHIFT_ASSIGNED", "Shift Assigned", NotificationCategory.Shift, "/shift/calendar"),
+            ("SHIFT_UPDATED", "Shift Updated", NotificationCategory.Shift, "/shift/assignment"),
+            ("PASSWORD_CHANGED", "Password Changed", NotificationCategory.System, "/settings/profile"),
+            ("SECURITY_ALERT", "Security Alert", NotificationCategory.System, "/settings/system"),
+            ("NEW_ROLE_ASSIGNED", "New Role Assigned", NotificationCategory.System, "/roles"),
+        };
+        var existingCodes = (await db.NotificationTypes.Select(type => type.TypeCode).ToListAsync(cancellationToken))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in notificationTypes)
+        {
+            if (!existingCodes.Add(item.Code))
+            {
+                continue;
+            }
+
+            db.NotificationTypes.Add(new NotificationType
+            {
+                TypeCode = item.Code,
+                TypeName = item.Name,
+                Category = item.Category,
+                ModuleReference = item.Route,
+                IsActive = true,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task EnsureLeaveTypesAsync(ApplicationDbContext db, CancellationToken cancellationToken)

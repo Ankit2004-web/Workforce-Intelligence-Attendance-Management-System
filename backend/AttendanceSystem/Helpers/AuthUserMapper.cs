@@ -59,6 +59,7 @@ internal static class AuthUserMapper
             Email = user.Email,
             FullName = user.FullName,
             Roles = GetActiveRoles(user),
+            RoleCodes = GetActiveRoleCodes(user),
             Permissions = GetGrantedPermissions(user)
         };
     }

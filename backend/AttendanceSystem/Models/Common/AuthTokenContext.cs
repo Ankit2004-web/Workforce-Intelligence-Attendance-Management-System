@@ -16,5 +16,7 @@ public sealed class AuthTokenContext
 
     public IReadOnlyList<string> Roles { get; init; } = [];
 
+    public IReadOnlyList<string> RoleCodes { get; init; } = [];
+
     public IReadOnlyList<string> Permissions { get; init; } = [];
 }

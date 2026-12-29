@@ -56,12 +56,14 @@ public static class PostgresBootstrap
         if (!await db.Roles.AnyAsync())
         {
             db.Roles.AddRange(
-                Role(RoleCodes.AdminPortal, "Administrator", now),
-                Role(RoleCodes.HrPortal, "Human Resources", now),
+                Role(RoleCodes.AdminPortal, "Admin", now),
+                Role(RoleCodes.HrPortal, "HR", now),
                 Role(RoleCodes.ManagerPortal, "Manager", now),
                 Role(RoleCodes.EmployeePortal, "Employee", now));
             await db.SaveChangesAsync();
         }
+
+        await AlignPortalRoleNamesAsync(db);
 
         if (!await db.Departments.AnyAsync())
         {
@@ -314,6 +316,31 @@ public static class PostgresBootstrap
             ActionCode = code,
             ActionName = name,
         };
+    }
+
+    private static async Task AlignPortalRoleNamesAsync(ApplicationDbContext db)
+    {
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [RoleCodes.AdminPortal] = "Admin",
+            [RoleCodes.HrPortal] = "HR",
+            [RoleCodes.ManagerPortal] = "Manager",
+            [RoleCodes.EmployeePortal] = "Employee",
+        };
+        var changed = false;
+        foreach (var role in await db.Roles.ToListAsync())
+        {
+            if (names.TryGetValue(role.RoleCode, out var name) && role.RoleName != name)
+            {
+                role.RoleName = name;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await db.SaveChangesAsync();
+        }
     }
 
     private static Role Role(string code, string name, DateTime createdAt)
