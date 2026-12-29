@@ -20,6 +20,7 @@ public class UserService(
     IPasswordHasher passwordHasher,
     IUnitOfWork unitOfWork,
     ApplicationDbContext database,
+    ICurrentUserService currentUser,
     ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<PaginatedResult<UserDto>>> GetUsersAsync(
@@ -209,6 +210,7 @@ public class UserService(
             await userRepository.AddAsync(user, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             await EnsureEmployeeRecordAsync(user, role, cancellationToken);
+            await AnnounceNewUserAsync(user, role.RoleName, cancellationToken);
 
             var created = await userRepository.Query()
                 .Include(u => u.UserRoles)
@@ -299,6 +301,23 @@ public class UserService(
         {
             logger.LogError(ex, "Failed to update user {PublicId}", publicId);
             return Result<UserDto>.Failure("Unable to update user.");
+        }
+    }
+
+    private async Task AnnounceNewUserAsync(User user, string roleName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await WorkforceAnnouncements.NotifyUserAddedAsync(
+                database,
+                user,
+                roleName,
+                currentUser.UserId,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to announce new user {Email}", user.Email);
         }
     }
 

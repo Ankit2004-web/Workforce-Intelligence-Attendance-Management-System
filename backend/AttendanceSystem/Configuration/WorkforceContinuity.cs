@@ -104,6 +104,7 @@ public static class WorkforceContinuity
             ("PASSWORD_CHANGED", "Password Changed", NotificationCategory.System, "/settings/profile"),
             ("SECURITY_ALERT", "Security Alert", NotificationCategory.System, "/settings/system"),
             ("NEW_ROLE_ASSIGNED", "New Role Assigned", NotificationCategory.System, "/roles"),
+            ("USER_ADDED", "New User Added", NotificationCategory.System, "/employees"),
         };
         var existingCodes = (await db.NotificationTypes.Select(type => type.TypeCode).ToListAsync(cancellationToken))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

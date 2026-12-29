@@ -15,7 +15,7 @@ function NotificationCenterPage() {
     markAsRead,
     markAllAsRead,
     archiveNotification,
-    ensureNotificationsLoaded,
+    refreshNotifications,
     loading,
     error,
   } = useNotifications();
@@ -28,8 +28,8 @@ function NotificationCenterPage() {
   const [actionMessage, setActionMessage] = useState('');
 
   useEffect(() => {
-    void ensureNotificationsLoaded();
-  }, [ensureNotificationsLoaded]);
+    void refreshNotifications();
+  }, [refreshNotifications]);
 
   const tabs = useMemo(
     () => [

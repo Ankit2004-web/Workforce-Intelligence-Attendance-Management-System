@@ -19,7 +19,7 @@ function NotificationDropdown() {
   const {
     unreadCount,
     recentNotifications,
-    ensureNotificationsLoaded,
+    refreshNotifications,
     markAsRead,
     markAllAsRead,
     archiveNotification,
@@ -27,9 +27,9 @@ function NotificationDropdown() {
 
   useEffect(() => {
     if (open) {
-      void ensureNotificationsLoaded();
+      void refreshNotifications();
     }
-  }, [open, ensureNotificationsLoaded]);
+  }, [open, refreshNotifications]);
 
   useDropdownClickOutside([containerRef, panelRef], open, () => setOpen(false));
 

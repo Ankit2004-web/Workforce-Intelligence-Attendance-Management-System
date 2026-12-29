@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useMemo, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   DEFAULT_PREFERENCES,
   clonePreferences,
@@ -12,6 +12,7 @@ import {
   updateNotificationPreferences,
 } from '../services/notificationService';
 import { getErrorMessage } from '../services/apiUtils';
+import { getAuthSession } from '../services/authSession';
 
 const NotificationContext = createContext(null);
 
@@ -25,6 +26,23 @@ export function NotificationProvider({ children }) {
   const notificationsLoadingRef = useRef(null);
   const preferencesLoadingRef = useRef(null);
 
+  const refreshNotifications = useCallback(async () => {
+    if (!getAuthSession()?.token) {
+      return [];
+    }
+
+    try {
+      const items = await fetchMyNotifications();
+      setNotifications(items);
+      notificationsLoadedRef.current = true;
+      setError('');
+      return items;
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to load notifications.'));
+      return [];
+    }
+  }, []);
+
   const ensureNotificationsLoaded = useCallback(async () => {
     if (notificationsLoadedRef.current) {
       return;
@@ -33,17 +51,8 @@ export function NotificationProvider({ children }) {
     if (!notificationsLoadingRef.current) {
       notificationsLoadingRef.current = (async () => {
         setLoading(true);
-        setError('');
-
         try {
-          const items = await fetchMyNotifications();
-          setNotifications(items);
-          notificationsLoadedRef.current = true;
-          return items;
-        } catch (err) {
-          setNotifications([]);
-          setError(getErrorMessage(err, 'Unable to load notifications.'));
-          throw err;
+          return await refreshNotifications();
         } finally {
           setLoading(false);
           notificationsLoadingRef.current = null;
@@ -52,7 +61,23 @@ export function NotificationProvider({ children }) {
     }
 
     return notificationsLoadingRef.current;
-  }, []);
+  }, [refreshNotifications]);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshNotifications();
+      }
+    };
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [refreshNotifications]);
 
   const ensurePreferencesLoaded = useCallback(async () => {
     if (preferencesLoadedRef.current) {
@@ -178,6 +203,7 @@ export function NotificationProvider({ children }) {
       unreadCount,
       recentNotifications,
       ensureNotificationsLoaded,
+      refreshNotifications,
       ensurePreferencesLoaded,
       markAsRead,
       markAllAsRead,
@@ -195,6 +221,7 @@ export function NotificationProvider({ children }) {
       unreadCount,
       recentNotifications,
       ensureNotificationsLoaded,
+      refreshNotifications,
       ensurePreferencesLoaded,
       markAsRead,
       markAllAsRead,

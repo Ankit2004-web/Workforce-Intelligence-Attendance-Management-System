@@ -22,6 +22,7 @@ public class EmployeeService(
     IPasswordHasher passwordHasher,
     IUnitOfWork unitOfWork,
     ApplicationDbContext database,
+    ICurrentUserService currentUser,
     ILogger<EmployeeService> logger) : IEmployeeService
 {
     private const string DefaultPortalPassword = "Employee@123";
@@ -241,6 +242,8 @@ public class EmployeeService(
             {
                 logger.LogError(continuityEx, "Leave and shift setup failed for {EmployeeCode}", employee.EmployeeCode);
             }
+
+            await AnnounceNewUserAsync(employee, request.RoleCode, cancellationToken);
 
             var created = await employeeRepository.GetWithDetailsAsync(employee.Id, cancellationToken);
             logger.LogInformation(
@@ -462,6 +465,39 @@ public class EmployeeService(
             result.Failed);
 
         return Result<ImportEmployeesResultDto>.Success(result);
+    }
+
+    private async Task AnnounceNewUserAsync(
+        Employee employee,
+        string? roleCode,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!employee.UserId.HasValue)
+            {
+                return;
+            }
+
+            var user = await userRepository.Query()
+                .FirstOrDefaultAsync(item => item.Id == employee.UserId.Value, cancellationToken);
+            if (user is null)
+            {
+                return;
+            }
+
+            var roleName = string.IsNullOrWhiteSpace(roleCode) ? "Employee" : roleCode.Trim();
+            await WorkforceAnnouncements.NotifyUserAddedAsync(
+                database,
+                user,
+                roleName,
+                currentUser.UserId,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to announce new employee {Email}", employee.Email);
+        }
     }
 
     private async Task<Result<bool>> ProvisionPortalAccessAsync(
