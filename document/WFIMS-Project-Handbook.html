@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WFIMS project handbook</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --panel: #1b1e23;
+      --line: #2c3138;
+      --text: #e8eaed;
+      --muted: #9aa3ad;
+      --green: #3dd68c;
+      --green-dim: #1f6b48;
+      --blue: #8eb4ff;
+      --violet: #c4b5fd;
+      --amber: #f5c16c;
+      --red: #f07178;
+      --teal: #5eead4;
+      --slate: #8b9bb4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 "Segoe UI", sans-serif;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 28px; font-weight: 650; margin: 0 0 6px; }
+    h2 { font-size: 20px; font-weight: 650; margin: 36px 0 8px; }
+    h3 { font-size: 16px; font-weight: 650; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 18px 8px;
+      margin: 14px 0;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+    .stat .value { color: var(--green); font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+    .stat .label { color: var(--text); font-weight: 600; }
+    .stat .detail { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+    .chart-row { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: center; margin: 8px 0 16px; }
+    svg.pie { width: 200px; height: 200px; }
+    .legend { list-style: none; margin: 0; padding: 0; }
+    .legend li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+    .bar-block { margin: 0 0 16px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .track { height: 10px; background: #2a3140; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 99px; }
+    .fill.before { background: #7f8ea3; }
+    .fill.after { background: var(--green); }
+    .fill.blue { background: var(--blue); }
+    .fill.amber { background: var(--amber); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    code { font-family: Consolas, monospace; font-size: 13px; color: #d7e2f2; }
+    pre { background: #0e1013; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; }
+    .note { border-left: 3px solid var(--amber); padding: 8px 12px; color: var(--muted); margin: 12px 0; }
+    @media (max-width: 720px) {
+      .grid, .chart-row { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; color: #111; }
+      .panel, pre { background: #fff; border-color: #ccc; }
+      .muted, th { color: #444; }
+      .stat .value { color: #0b6b3a; }
+      a { color: #111; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="muted">Workforce Intelligence Attendance Management System · 29 December 2026 · branch main · commit 03a5b3e</p>
+  <h1>Project handbook</h1>
+  <p>This is the readable copy of <code>docs/handbook</code>. Every chart uses a count from this repository. Page-load time, API-call reduction, code duplication, and test coverage were not measured, so those sample percentages are not drawn here.</p>
+
+  <section class="panel" aria-label="Repository counts">
+    <h2 style="margin-top:0">What the repository actually contains</h2>
+    <div class="grid">
+      <div class="stat">
+        <div class="label">Commits on this clone</div>
+        <div class="value">16</div>
+        <div class="detail">16 of 16 use one email. That is authorship of this clone, not a share of business value.</div>
+      </div>
+      <div class="stat">
+        <div class="label">Work after the June snapshot</div>
+        <div class="value">+3,112 / −223</div>
+        <div class="detail">90 files changed from c955b71 to 03a5b3e. Net size, not a quality score.</div>
+      </div>
+      <div class="stat">
+        <div class="label">Employee menu after the fix</div>
+        <div class="value">0 → 7</div>
+        <div class="detail">An employee with no permission rows saw no modules. The seeded list is Dashboard, Employees, Attendance, Leave, Shifts, Notifications, Settings.</div>
+      </div>
+      <div class="stat">
+        <div class="label">December leave example</div>
+        <div class="value">0 → 45 days</div>
+        <div class="detail">Non-female employee, once a balance row exists: 9+15+9+2+5+5. Missing row still shows 0.</div>
+      </div>
+      <div class="stat">
+        <div class="label">One observed add-user</div>
+        <div class="value">6 → 7</div>
+        <div class="detail">Live directory on that day. It is an example of a successful insert, not a lasting target.</div>
+      </div>
+      <div class="stat">
+        <div class="label">Handbook coverage</div>
+        <div class="value">6 · 10 · 16 · 8</div>
+        <div class="detail">Product areas, UI modules, controllers, and end-to-end workflows. Each of those lists is fully named. There is no test project.</div>
+      </div>
+    </div>
+  </section>
+
+  <h2>Before and after the December fixes</h2>
+  <p class="muted">Bar length is the count itself. The grey bar is the broken state. The green bar is the state after the fix.</p>
+  <div class="panel">
+    <div class="bar-block">
+      <div class="bar-label"><span>Employee menu modules</span><span>0 → 7</span></div>
+      <div class="track" aria-hidden="true"><div class="fill before" style="width:0%"></div></div>
+      <div class="track" style="margin-top:6px" aria-label="After: 7 modules"><div class="fill after" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>Leave days shown, December non-female example</span><span>0 → 45</span></div>
+      <div class="track" aria-hidden="true"><div class="fill before" style="width:0%"></div></div>
+      <div class="track" style="margin-top:6px" aria-label="After: 45 days"><div class="fill after" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>People in one observed directory</span><span>6 → 7</span></div>
+      <div class="track" aria-label="Before: 6 people"><div class="fill before" style="width:85.7%"></div></div>
+      <div class="track" style="margin-top:6px" aria-label="After: 7 people"><div class="fill after" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>Lines after the June snapshot</span><span>3,112 added · 223 deleted</span></div>
+      <div class="track" aria-label="3112 insertions"><div class="fill after" style="width:100%"></div></div>
+      <div class="track" style="margin-top:6px" aria-label="223 deletions"><div class="fill before" style="width:7.2%"></div></div>
+    </div>
+    <p class="muted">The first three pairs use each “after” value as the full width of that row. The line pair uses 3,112 as the full width, so 223 is about 7% of that length.</p>
+  </div>
+
+  <h2>Pie chart — files by type</h2>
+  <p class="muted">872 files on 29 December 2026 under frontend, backend, database, docs, and .github. Excludes node_modules, bin, obj, dist, and .git. Build leftovers such as DLL files are not in this pie. The older inventory of 931 paths included those leftovers.</p>
+  <div class="panel">
+    <div class="chart-row">
+      <svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Pie chart of 872 files: C sharp 290, JavaScript 173, JSX 135, CSS 120, CJS 96, Markdown 15, SQL 15, smaller types 28">
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#3dd68c" stroke-width="6" stroke-dasharray="33.26 66.74" stroke-dashoffset="25"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#8eb4ff" stroke-width="6" stroke-dasharray="19.84 80.16" stroke-dashoffset="-8.26"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#c4b5fd" stroke-width="6" stroke-dasharray="15.48 84.52" stroke-dashoffset="-28.10"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f5c16c" stroke-width="6" stroke-dasharray="13.76 86.24" stroke-dashoffset="-43.58"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f07178" stroke-width="6" stroke-dasharray="11.01 88.99" stroke-dashoffset="-57.34"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#8b9bb4" stroke-width="6" stroke-dasharray="1.72 98.28" stroke-dashoffset="-68.35"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#5eead4" stroke-width="6" stroke-dasharray="1.72 98.28" stroke-dashoffset="-70.07"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#6b7280" stroke-width="6" stroke-dasharray="3.21 96.79" stroke-dashoffset="-71.79"></circle>
+      </svg>
+      <ul class="legend">
+        <li><span><i class="swatch" style="background:#3dd68c"></i>C# .cs</span><span>290 · 33.26%</span></li>
+        <li><span><i class="swatch" style="background:#8eb4ff"></i>JavaScript .js</span><span>173 · 19.84%</span></li>
+        <li><span><i class="swatch" style="background:#c4b5fd"></i>JSX .jsx</span><span>135 · 15.48%</span></li>
+        <li><span><i class="swatch" style="background:#f5c16c"></i>CSS .css</span><span>120 · 13.76%</span></li>
+        <li><span><i class="swatch" style="background:#f07178"></i>CJS .cjs</span><span>96 · 11.01%</span></li>
+        <li><span><i class="swatch" style="background:#8b9bb4"></i>Markdown .md</span><span>15 · 1.72%</span></li>
+        <li><span><i class="swatch" style="background:#5eead4"></i>SQL .sql</span><span>15 · 1.72%</span></li>
+        <li><span><i class="swatch" style="background:#6b7280"></i>Smaller types</span><span>28 · 3.21%</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Pie chart — December leave days</h2>
+  <p class="muted">Caps in CompanyLeavePolicy for a non-female employee in December, after a balance row exists. Total 45. A female employee uses Maternity (5) instead of Paternity (5), so the total stays 45. Casual, earned, and sick accrue by month and hit these caps by December.</p>
+  <div class="panel">
+    <div class="chart-row">
+      <svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Pie chart of 45 leave days: earned 15, casual 9, sick 9, bereavement 5, paternity 5, floater 2">
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#3dd68c" stroke-width="6" stroke-dasharray="33.33 66.67" stroke-dashoffset="25"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#8eb4ff" stroke-width="6" stroke-dasharray="20 80" stroke-dashoffset="-8.33"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f5c16c" stroke-width="6" stroke-dasharray="20 80" stroke-dashoffset="-28.33"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#c4b5fd" stroke-width="6" stroke-dasharray="11.11 88.89" stroke-dashoffset="-48.33"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#5eead4" stroke-width="6" stroke-dasharray="11.11 88.89" stroke-dashoffset="-59.44"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f07178" stroke-width="6" stroke-dasharray="4.44 95.56" stroke-dashoffset="-70.55"></circle>
+      </svg>
+      <ul class="legend">
+        <li><span><i class="swatch" style="background:#3dd68c"></i>Earned</span><span>15 · 33.33%</span></li>
+        <li><span><i class="swatch" style="background:#8eb4ff"></i>Casual</span><span>9 · 20%</span></li>
+        <li><span><i class="swatch" style="background:#f5c16c"></i>Sick</span><span>9 · 20%</span></li>
+        <li><span><i class="swatch" style="background:#c4b5fd"></i>Bereavement</span><span>5 · 11.11%</span></li>
+        <li><span><i class="swatch" style="background:#5eead4"></i>Paternity</span><span>5 · 11.11%</span></li>
+        <li><span><i class="swatch" style="background:#f07178"></i>Floater</span><span>2 · 4.44%</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Pie chart — who the commits name</h2>
+  <p class="muted">Same email, two display names. Treated as one person because the email matches. 15 ÷ 16 = 93.75%. 1 ÷ 16 = 6.25%.</p>
+  <div class="panel">
+    <div class="chart-row">
+      <svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Pie chart of 16 commits: Ankit Biswas 15, Biswas Ankit 1">
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#3dd68c" stroke-width="6" stroke-dasharray="93.75 6.25" stroke-dashoffset="25"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f5c16c" stroke-width="6" stroke-dasharray="6.25 93.75" stroke-dashoffset="-68.75"></circle>
+      </svg>
+      <ul class="legend">
+        <li><span><i class="swatch" style="background:#3dd68c"></i>Ankit Biswas, 24–29 Dec 2026</span><span>15 · 93.75%</span></li>
+        <li><span><i class="swatch" style="background:#f5c16c"></i>Biswas, Ankit, 30 Jun 2026 snapshot</span><span>1 · 6.25%</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Pie chart — kind of December work</h2>
+  <p class="muted">The 15 commits after the June snapshot. 11 ÷ 15 = 73.33%. The unfinished attempt is 30a6e92. The working timestamp fix is 8f768c9. Do not count both as two solved outages.</p>
+  <div class="panel">
+    <div class="chart-row">
+      <svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Pie chart of 15 December commits: 11 fixes, 2 features, 1 wording change, 1 unfinished attempt">
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#3dd68c" stroke-width="6" stroke-dasharray="73.33 26.67" stroke-dashoffset="25"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#8eb4ff" stroke-width="6" stroke-dasharray="13.33 86.67" stroke-dashoffset="-48.33"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f5c16c" stroke-width="6" stroke-dasharray="6.67 93.33" stroke-dashoffset="-61.66"></circle>
+        <circle r="15.915" cx="21" cy="21" fill="transparent" stroke="#f07178" stroke-width="6" stroke-dasharray="6.67 93.33" stroke-dashoffset="-68.33"></circle>
+      </svg>
+      <ul class="legend">
+        <li><span><i class="swatch" style="background:#3dd68c"></i>Fixes</span><span>11 · 73.33%</span></li>
+        <li><span><i class="swatch" style="background:#8eb4ff"></i>Features</span><span>2 · 13.33%</span></li>
+        <li><span><i class="swatch" style="background:#f5c16c"></i>Wording change</span><span>1 · 6.67%</span></li>
+        <li><span><i class="swatch" style="background:#f07178"></i>Unfinished attempt</span><span>1 · 6.67%</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Bar chart — handbook coverage</h2>
+  <p class="muted">Documented ÷ discovered. These four lists were each explained. Deep essays were not written for every CSS file, locale, or DTO. Automated tests: none exist. Speed: not measured.</p>
+  <div class="panel">
+    <div class="bar-block">
+      <div class="bar-label"><span>Product areas</span><span>6 of 6</span></div>
+      <div class="track" aria-label="Product areas 100 percent"><div class="fill blue" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>UI modules</span><span>10 of 10</span></div>
+      <div class="track" aria-label="UI modules 100 percent"><div class="fill blue" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>HTTP controllers</span><span>16 of 16</span></div>
+      <div class="track" aria-label="Controllers 100 percent"><div class="fill blue" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>Workflows traced</span><span>8 of 8</span></div>
+      <div class="track" aria-label="Workflows 100 percent"><div class="fill blue" style="width:100%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>Commits explained</span><span>16 of 16</span></div>
+      <div class="track" aria-label="Commits 100 percent"><div class="fill after" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <h2>Bar chart — commits by day</h2>
+  <div class="panel">
+    <div class="bar-block">
+      <div class="bar-label"><span>30 June 2026 · snapshot c955b71</span><span>1</span></div>
+      <div class="track" aria-label="1 commit on 30 June"><div class="fill amber" style="width:7.1%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>24 December 2026 · hosting and sign-in 3e875c6</span><span>1</span></div>
+      <div class="track" aria-label="1 commit on 24 December"><div class="fill blue" style="width:7.1%"></div></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-label"><span>29 December 2026 · fixes, label, and notifications</span><span>14</span></div>
+      <div class="track" aria-label="14 commits on 29 December"><div class="fill after" style="width:100%"></div></div>
+    </div>
+    <p class="muted">Full width is 14, the busiest day. 1 ÷ 14 is about 7.1%.</p>
+  </div>
+
+  <h2>What the product is</h2>
+  <p>WFIMS is a workforce web app. Employees check in, apply for leave, and see their shift. Managers and HR approve leave and attendance corrections. Admins manage users, roles, and settings. The sign-in box accepts a username or an email, plus the password stored for that account. Google or Microsoft sign-in matches the saved email and does not check that password.</p>
+  <p>The browser is React 19 with Vite 8. The API is one ASP.NET Core project on .NET 10, <code>backend/AttendanceSystem</code>, SDK pin 10.0.300. Local data is SQL Server. The cloud database is PostgreSQL. Sign-in returns a JWT. Admin and HR skip permission checks. A manager can add people. An employee only sees modules their token grants.</p>
+
+  <h2>How a person joins</h2>
+  <table>
+    <thead><tr><th>Step</th><th>What is stored</th></tr></thead>
+    <tbody>
+      <tr><td>Add user</td><td>A user row and an employee row</td></tr>
+      <tr><td>Same moment</td><td>Leave balances for this year and next year, and an open shift assignment</td></tr>
+      <tr><td>Notice</td><td>One unread in-app row for every active user. Title “New user added”</td></tr>
+      <tr><td>Screens</td><td>Users and Employees lists, and the directory count, increase by one</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Bulk import does not send that notice. A failed notice does not undo the new person.</p>
+
+  <h2>Ten modules</h2>
+  <table>
+    <thead><tr><th>Module</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Authentication</td><td>Username or email plus password. Google and Microsoft callbacks. Four old role URLs redirect to /login.</td></tr>
+      <tr><td>Dashboards</td><td>One home page per role. Team size uses employees.totalCount.</td></tr>
+      <tr><td>Employees</td><td>Directory. Add and edit are blocked for the employee role.</td></tr>
+      <tr><td>Users</td><td>Accounts. Manager, HR, and admin can open /users. Roles and permissions stay admin-only.</td></tr>
+      <tr><td>Attendance</td><td>Check-in, check-out, breaks, history, correction approval.</td></tr>
+      <tr><td>Leave</td><td>Apply, balance, approval. Total is 0 until a balance row exists.</td></tr>
+      <tr><td>Shifts</td><td>Templates, assignments, calendar. Open-ended assignments continue past year end.</td></tr>
+      <tr><td>Notifications</td><td>One row per recipient. The whole card opens a page that role is allowed to see.</td></tr>
+      <tr><td>Reports</td><td>Manager, HR, and admin. Employees are blocked.</td></tr>
+      <tr><td>Settings</td><td>System settings and notification settings for admin and HR.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Stack</h2>
+  <table>
+    <thead><tr><th>Piece</th><th>Version in this repo</th></tr></thead>
+    <tbody>
+      <tr><td>React / Vite</td><td>19.2.6 / 8</td></tr>
+      <tr><td>React Router / Axios</td><td>7.16.0 / 1.17.0</td></tr>
+      <tr><td>.NET / EF Core</td><td>10 / 10.0.8</td></tr>
+      <tr><td>PostgreSQL provider</td><td>Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0</td></tr>
+      <tr><td>SQL Server provider</td><td>EF Core SqlServer 10.0.8</td></tr>
+      <tr><td>Auth extras</td><td>JWT bearer 10.0.8, BCrypt.Net-Next 4.0.3</td></tr>
+      <tr><td>Other backend</td><td>FluentValidation 11.11.0, MediatR 12.4.1, Swashbuckle 10.0.0</td></tr>
+      <tr><td>Database tables</td><td>35 in schema dbo</td></tr>
+      <tr><td>Languages</td><td>English, Hindi, Bengali, Tamil, Telugu</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Commit timeline</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Commit</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>30 Jun 2026</td><td><code>c955b71</code></td><td>Entire application snapshot</td></tr>
+      <tr><td>24 Dec 2026</td><td><code>3e875c6</code></td><td>Render hosting, PostgreSQL, Google and Microsoft sign-in</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>1aa21e6</code></td><td>Remove a region the static site rejected</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>30a6e92</code></td><td>Connection URL parser. Deploy still crashed</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>8f768c9</code></td><td>Timestamps stored with time zone</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>bc30ab8</code></td><td>Employee menu permissions</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>440db60</code></td><td>Four portal accounts on PostgreSQL</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>e1d0642</code></td><td>Leave balances</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>2398c01</code></td><td>Shift templates and assignments</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>fd7bb16</code></td><td>Balances and shifts roll into the next year</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>70c72b2</code></td><td>Login label says Username</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>bbbc43b</code></td><td>Token carries Admin and HR</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>505ffa8</code></td><td>Notification click opens a page</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>00a0b47</code></td><td>New user appears on both lists</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>86dc331</code></td><td>Directory count updates</td></tr>
+      <tr><td>29 Dec 2026</td><td><code>03a5b3e</code></td><td>Every active user is notified</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Documents that disagree with the code</h2>
+  <table>
+    <thead><tr><th>File</th><th>Follow the code instead</th></tr></thead>
+    <tbody>
+      <tr><td>Root README</td><td>Empty Azure DevOps template. Use this handbook and the frontend and backend READMEs.</td></tr>
+      <tr><td>backend/ARCHITECTURE.md</td><td>.NET 10, one project, schema dbo. Not ASP.NET Core 8 or schema wf.</td></tr>
+      <tr><td>database/README.md</td><td>35 tables in dbo, not 33 in wf.</td></tr>
+      <tr><td>docs/BUSINESS_RULES.md</td><td>Employees do see Notifications and Shifts. Role login URLs redirect to /login. Leave caps are in CompanyLeavePolicy.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Set it up on a personal laptop</h2>
+  <p>Clone <code>https://github.com/Ankit2004-web/Workforce-Intelligence-Attendance-Management-System</code>. That remote is the personal GitHub user Ankit2004-web. Install the .NET 10 SDK (10.0.300 or a later feature band) and Node.js, then:</p>
+  <pre><code>cd backend/AttendanceSystem
+dotnet run --urls http://localhost:5000
+
+cd frontend
+npm install
+copy .env.example .env
+npm run dev</code></pre>
+  <p>The site opens at http://localhost:5173 and calls http://localhost:5000. Point <code>VITE_API_BASE_URL</code> at that API. Local SQL Server uses the connection string in appsettings. Do not commit <code>.env</code> or <code>appsettings.Local.json</code>. PostgreSQL startup creates the schema and seeds roles, four portal users, leave, and shifts. The large SQL Server demo script is not what the cloud database runs.</p>
+  <div class="note">Open this file in a browser. The long written volumes stay in <code>docs/handbook</code>: A1 business, A2 architecture, A3 APIs, A4 contributions, A5 file names, and B interview notes.</div>
+</main>
+</body>
+</html>
