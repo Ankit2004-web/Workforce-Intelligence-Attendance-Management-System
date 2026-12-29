@@ -5,6 +5,7 @@ import {
   formatRelativeTime,
   getMessagePreview,
 } from '../../services/mockNotificationData';
+import { canAccessPath, getCurrentRoleCode } from '../../config/roleAccess';
 import { useTranslation } from '../../context/LanguageContext';
 import './NotificationCard.css';
 
@@ -56,6 +57,21 @@ const ICONS = {
   ),
 };
 
+function destinationFor(notification) {
+  const role = getCurrentRoleCode() ?? 'employee';
+  const requested = notification.moduleRoute;
+  if (requested && canAccessPath(requested, role)) {
+    return requested;
+  }
+
+  const text = `${notification.title ?? ''} ${notification.category ?? ''} ${requested ?? ''}`.toLowerCase();
+  if (text.includes('leave')) return '/leave/history';
+  if (text.includes('attendance') || text.includes('check')) return '/attendance/history';
+  if (text.includes('shift')) return '/shift/calendar';
+  if (text.includes('password') || text.includes('security') || text.includes('account')) return '/settings/profile';
+  return '/notifications';
+}
+
 function NotificationCard({
   notification,
   compact = false,
@@ -73,9 +89,9 @@ function NotificationCard({
     if (isUnread && onMarkRead) onMarkRead(notification.id);
     if (onOpen) {
       onOpen(notification);
-    } else if (notification.moduleRoute) {
-      navigate(notification.moduleRoute);
+      return;
     }
+    navigate(destinationFor(notification));
   };
 
   return (
@@ -83,10 +99,10 @@ function NotificationCard({
       className={`notification-card ${isUnread ? 'notification-card--unread' : ''} ${
         isArchived ? 'notification-card--archived' : ''
       } ${compact ? 'notification-card--compact' : ''}`}
-      onClick={compact ? handleOpen : undefined}
-      onKeyDown={compact ? (e) => e.key === 'Enter' && handleOpen() : undefined}
-      role={compact ? 'button' : undefined}
-      tabIndex={compact ? 0 : undefined}
+      onClick={handleOpen}
+      onKeyDown={(event) => event.key === 'Enter' && handleOpen()}
+      role="button"
+      tabIndex={0}
     >
       <div
         className="notification-card__icon"
@@ -125,7 +141,7 @@ function NotificationCard({
         )}
 
         {!compact && (
-          <div className="notification-card__actions">
+          <div className="notification-card__actions" onClick={(event) => event.stopPropagation()}>
             {isUnread && onMarkRead && (
               <button type="button" className="notification-card__action" onClick={() => onMarkRead(notification.id)}>
                 {t('notifications.dropdown.markAllRead')}
