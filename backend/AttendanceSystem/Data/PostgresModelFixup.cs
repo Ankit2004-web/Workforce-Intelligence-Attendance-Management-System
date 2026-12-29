@@ -45,7 +45,7 @@ internal static class PostgresModelFixup
 
         if (columnType.StartsWith("datetime2", StringComparison.OrdinalIgnoreCase))
         {
-            property.SetColumnType("timestamp without time zone");
+            property.SetColumnType("timestamp with time zone");
         }
         else if (columnType.Equals("nvarchar(max)", StringComparison.OrdinalIgnoreCase))
         {

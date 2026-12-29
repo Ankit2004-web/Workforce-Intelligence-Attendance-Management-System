@@ -20,7 +20,32 @@ public static class PostgresBootstrap
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.EnsureCreatedAsync();
+        await AlignTimestampColumnsAsync(db);
         await SeedAsync(scope.ServiceProvider, configuration);
+    }
+
+    private static async Task AlignTimestampColumnsAsync(ApplicationDbContext db)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            DO $$
+            DECLARE column_row record;
+            BEGIN
+                FOR column_row IN
+                    SELECT table_schema, table_name, column_name
+                    FROM information_schema.columns
+                    WHERE table_schema = 'dbo'
+                      AND data_type = 'timestamp without time zone'
+                LOOP
+                    EXECUTE format(
+                        'ALTER TABLE %I.%I ALTER COLUMN %I TYPE timestamp with time zone USING %I AT TIME ZONE ''UTC''',
+                        column_row.table_schema,
+                        column_row.table_name,
+                        column_row.column_name,
+                        column_row.column_name);
+                END LOOP;
+            END $$;
+            """);
     }
 
     private static async Task SeedAsync(IServiceProvider services, IConfiguration configuration)
