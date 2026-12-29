@@ -1,4 +1,6 @@
-﻿using AttendanceSystem.Repositories.Interfaces;
+﻿using AttendanceSystem.Configuration;
+using AttendanceSystem.Data;
+using AttendanceSystem.Repositories.Interfaces;
 using AttendanceSystem.Helpers.Mappings;
 using AttendanceSystem.Models.Common;
 using AttendanceSystem.DTOs.Shifts;
@@ -15,6 +17,7 @@ public class ShiftService(
     IUserRepository userRepository,
     IRepository<ShiftAssignment> shiftAssignmentRepository,
     IUnitOfWork unitOfWork,
+    ApplicationDbContext database,
     ILogger<ShiftService> logger) : IShiftService
 {
     public async Task<Result<IReadOnlyList<ShiftDto>>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -65,6 +68,7 @@ public class ShiftService(
     {
         try
         {
+            await WorkforceContinuity.EnsureAsync(database, DateTime.UtcNow, cancellationToken);
             var query = shiftAssignmentRepository.Query()
                 .Include(sa => sa.Employee)
                 .Include(sa => sa.Shift)

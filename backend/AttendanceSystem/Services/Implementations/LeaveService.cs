@@ -1,3 +1,5 @@
+using AttendanceSystem.Configuration;
+using AttendanceSystem.Data;
 using AttendanceSystem.Helpers.Leave;
 using AttendanceSystem.Models.Common;
 using AttendanceSystem.Repositories.Interfaces;
@@ -19,6 +21,7 @@ public class LeaveService(
     ILeaveNotificationService leaveNotificationService,
     ILeaveEntitlementService leaveEntitlementService,
     IUnitOfWork unitOfWork,
+    ApplicationDbContext database,
     ILogger<LeaveService> logger) : ILeaveService
 {
     public async Task<Result<LeaveRequestDto>> CreateLeaveRequestAsync(
@@ -27,6 +30,7 @@ public class LeaveService(
     {
         try
         {
+            await WorkforceContinuity.EnsureAsync(database, DateTime.UtcNow, cancellationToken);
             var employee = await employeeRepository.GetByPublicIdAsync(request.EmployeePublicId, cancellationToken);
             if (employee is null)
             {
@@ -174,6 +178,7 @@ public class LeaveService(
             }
 
             var year = balanceYear ?? DateTime.UtcNow.Year;
+            await WorkforceContinuity.EnsureAsync(database, DateTime.UtcNow, cancellationToken);
             var balances = await leaveBalanceRepository.Query()
                 .Include(b => b.LeaveType)
                 .Where(b => b.EmployeeId == employee.Id && b.BalanceYear == year)
