@@ -80,6 +80,91 @@ public static class PostgresBootstrap
         await SeedAccessAsync(db, now);
         await SeedPortalUsersAsync(db, services.GetRequiredService<IPasswordHasher>(), now);
         await SeedLeaveBalancesAsync(db, now);
+        await SeedShiftsAsync(db, now);
+    }
+
+    private static async Task SeedShiftsAsync(ApplicationDbContext db, DateTime now)
+    {
+        (string Code, string Name, TimeOnly Start, TimeOnly End, bool Overnight, string Color)[] catalog =
+        [
+            ("MORNING", "Morning Shift", new TimeOnly(9, 0), new TimeOnly(18, 0), false, "#1F6FEB"),
+            ("EVENING", "Evening Shift", new TimeOnly(14, 0), new TimeOnly(23, 0), false, "#F59E0B"),
+            ("NIGHT", "Night Shift", new TimeOnly(22, 0), new TimeOnly(7, 0), true, "#7C3AED"),
+            ("GENERAL", "General Shift", new TimeOnly(10, 0), new TimeOnly(19, 0), false, "#0E9F6E"),
+        ];
+
+        var shifts = await db.Shifts.ToListAsync();
+        foreach (var item in catalog)
+        {
+            if (shifts.Any(shift => shift.TemplateCode == item.Code))
+            {
+                continue;
+            }
+
+            var created = new Shift
+            {
+                PublicId = Guid.NewGuid(),
+                TemplateCode = item.Code,
+                TemplateName = item.Name,
+                StartTime = item.Start,
+                EndTime = item.End,
+                BreakMinutes = 60,
+                IsOvernight = item.Overnight,
+                ColorHex = item.Color,
+                IsActive = true,
+                CreatedAt = now,
+                RowVersion = [1],
+            };
+            db.Shifts.Add(created);
+            shifts.Add(created);
+        }
+
+        await db.SaveChangesAsync();
+
+        var yearStart = new DateOnly(now.Year, 1, 1);
+        var yearEnd = new DateOnly(now.Year, 12, 31);
+        var employees = await db.Employees.OrderBy(employee => employee.Id).ToListAsync();
+        var assignedIds = (await db.ShiftAssignments
+            .Where(assignment => assignment.IsActive
+                && assignment.EffectiveFrom <= yearEnd
+                && (assignment.EffectiveTo == null || assignment.EffectiveTo >= yearStart))
+            .Select(assignment => assignment.EmployeeId)
+            .ToListAsync()).ToHashSet();
+        var adminId = await db.Users
+            .Where(user => user.Username == "admin")
+            .Select(user => (long?)user.Id)
+            .FirstOrDefaultAsync();
+        var rotation = new[] { "MORNING", "EVENING", "NIGHT", "GENERAL" };
+
+        for (var index = 0; index < employees.Count; index++)
+        {
+            var employee = employees[index];
+            var shift = shifts.First(item => item.TemplateCode == rotation[index % rotation.Length]);
+            if (employee.WorkingShiftTemplateId is null)
+            {
+                employee.WorkingShiftTemplateId = shift.Id;
+            }
+
+            if (!assignedIds.Add(employee.Id))
+            {
+                continue;
+            }
+
+            db.ShiftAssignments.Add(new ShiftAssignment
+            {
+                PublicId = Guid.NewGuid(),
+                EmployeeId = employee.Id,
+                ShiftId = shift.Id,
+                EffectiveFrom = yearStart,
+                EffectiveTo = yearEnd,
+                AssignedByUserId = adminId,
+                IsActive = true,
+                CreatedAt = now,
+                RowVersion = [1],
+            });
+        }
+
+        await db.SaveChangesAsync();
     }
 
     private static readonly (string Code, string Name, decimal Days)[] LeaveCatalog =
