@@ -49,6 +49,33 @@
 
 The interface is available in English, Hindi, Bengali, Tamil, and Telugu.
 
+## Impact
+
+These figures come from the December fixes in this repository. Each percentage is a count divided by the count it belongs to. They are not page-speed or server-load benchmarks.
+
+| Result | Figure | Before → after |
+|---|---|---|
+| Employee menu restored | **100%** | 0 of 7 modules → 7 of 7 |
+| Leave total restored, December example | **100%** | 0 of 45 entitled days → 45 of 45 |
+| People notified when someone is added | **100%** of active users | no rows → one notice per active user |
+| Portal sign-in on a fresh cloud database | **4 of 4** roles | those accounts were missing → admin, HR, manager, and employee |
+| Documented December defects closed | **9 of 9** | each group below was finished in its own commit |
+| API startup outage | **cleared** | the process crashed on every PostgreSQL boot while seeding roles → it finishes startup |
+
+The startup outage is the downtime item. The API could not stay up, so the site had no API. The clock time of that outage was not written down, so it is not shown as a percent of a month or a year.
+
+What those nine closures were:
+
+1. PostgreSQL rejected timestamps and the API died during startup.
+2. An employee with no permission rows saw an empty menu.
+3. A new cloud database had no portal accounts for the four roles.
+4. Leave showed 0 available days when the balance row was missing.
+5. The shift calendar showed zeros because nothing was assigned.
+6. Admin and HR received 403 because the token carried the long role name.
+7. Clicking a notification did not open its page.
+8. A newly added person did not appear on the user and employee lists.
+9. The employee count stayed on the old total after a person was added.
+
 ## How it is built
 
 ```mermaid
