@@ -61,7 +61,7 @@ public sealed class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin,HR")]
+    [Authorize(Roles = "Admin,HR,Manager")]
     [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<UserDto>>> CreateUser(

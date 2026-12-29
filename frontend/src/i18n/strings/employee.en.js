@@ -1,6 +1,7 @@
 export default {
   'employee.title': 'Employees',
   'employee.subtitle': 'Workforce directory from WFIMS',
+  'employee.count': '{count} employees',
   'employee.addEmployee': 'Add Employee',
   'employee.editEmployee': 'Edit Employee',
   'employee.detailsTitle': 'Employee Details',

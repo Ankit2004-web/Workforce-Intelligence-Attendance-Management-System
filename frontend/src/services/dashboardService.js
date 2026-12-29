@@ -287,7 +287,7 @@ function buildManagerDashboardData({
       {
         id: 'teamSize',
         labelKey: 'dashboard.kpi.teamSize',
-        value: String(employees.items.length),
+        value: String(employees.totalCount ?? employees.items.length),
         changeKey: 'dashboard.kpi.allEmployees',
         changeType: 'neutral',
         variant: 'primary',

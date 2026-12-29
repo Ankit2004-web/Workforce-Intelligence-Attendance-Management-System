@@ -7,6 +7,7 @@ import {
   QuickActionCard,
 } from '../../components';
 import { getHrDashboardSummary, getHrDashboardCharts } from '../../services/dashboardService';
+import { EMPLOYEES_UPDATED_EVENT } from '../../services/employeeService';
 import { getErrorMessage } from '../../services/apiUtils';
 import { useTranslation } from '../../context/LanguageContext';
 import { ROUTES } from '../../routes/routeConfig';
@@ -42,6 +43,13 @@ function HRDashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [directoryVersion, setDirectoryVersion] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setDirectoryVersion((value) => value + 1);
+    window.addEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +82,7 @@ function HRDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [directoryVersion]);
 
   if (loading) {
     return (

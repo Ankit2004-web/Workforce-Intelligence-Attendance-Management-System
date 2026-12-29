@@ -227,22 +227,55 @@ public static class PostgresBootstrap
             .ToListAsync();
         var roles = await db.Roles.Include(role => role.RolePermissions).ToListAsync();
 
-        foreach (var role in roles.Where(role => role.RolePermissions.Count == 0))
+        foreach (var role in roles.Where(role => GrantsFor(role.RoleCode) is null && role.RolePermissions.Count == 0))
+        {
+            foreach (var permission in permissions)
+            {
+                db.RolePermissions.Add(new RolePermission
+                {
+                    RoleId = role.Id,
+                    PermissionId = permission.Id,
+                    IsGranted = true,
+                    CreatedAt = now,
+                });
+            }
+        }
+
+        var granted = await db.RolePermissions
+            .Select(item => new
+            {
+                item.RoleId,
+                Module = item.Permission.Module.ModuleCode,
+                Action = item.Permission.PermissionAction.ActionCode,
+            })
+            .ToListAsync();
+        var grantedKeys = granted
+            .Select(item => (item.RoleId, item.Module, item.Action))
+            .ToHashSet();
+
+        foreach (var role in roles)
         {
             var grants = GrantsFor(role.RoleCode);
+            if (grants is null)
+            {
+                continue;
+            }
+
             foreach (var permission in permissions)
             {
                 var key = (permission.Module.ModuleCode, permission.PermissionAction.ActionCode);
-                if (grants is null || grants.Contains(key))
+                if (!grants.Contains(key) || grantedKeys.Contains((role.Id, key.Item1, key.Item2)))
                 {
-                    db.RolePermissions.Add(new RolePermission
-                    {
-                        RoleId = role.Id,
-                        PermissionId = permission.Id,
-                        IsGranted = true,
-                        CreatedAt = now,
-                    });
+                    continue;
                 }
+
+                db.RolePermissions.Add(new RolePermission
+                {
+                    RoleId = role.Id,
+                    PermissionId = permission.Id,
+                    IsGranted = true,
+                    CreatedAt = now,
+                });
             }
         }
 
@@ -279,7 +312,8 @@ public static class PostgresBootstrap
     private static readonly HashSet<(string Module, string Action)> ManagerGrants = new()
     {
         ("dashboard", "read"), ("dashboard", "export"), ("dashboard", "update"),
-        ("employees", "read"), ("employees", "export"), ("employees", "update"),
+        ("employees", "read"), ("employees", "create"), ("employees", "export"), ("employees", "update"),
+        ("users", "read"), ("users", "create"), ("users", "update"),
         ("notifications", "read"), ("notifications", "export"), ("notifications", "update"),
         ("settings", "read"), ("settings", "export"), ("settings", "update"),
         ("attendance", "read"), ("attendance", "create"), ("attendance", "update"), ("attendance", "approve"), ("attendance", "export"),
@@ -294,6 +328,7 @@ public static class PostgresBootstrap
         ("settings", "read"), ("settings", "export"), ("settings", "update"),
         ("reports", "read"), ("reports", "export"), ("reports", "update"),
         ("employees", "read"), ("employees", "create"), ("employees", "update"), ("employees", "export"),
+        ("users", "read"), ("users", "create"), ("users", "update"),
         ("attendance", "read"), ("attendance", "export"),
         ("leave", "read"), ("leave", "create"), ("leave", "update"), ("leave", "approve"), ("leave", "export"),
     };

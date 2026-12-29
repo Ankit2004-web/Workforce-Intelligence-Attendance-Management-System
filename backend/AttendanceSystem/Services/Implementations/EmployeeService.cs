@@ -1,3 +1,5 @@
+using AttendanceSystem.Configuration;
+using AttendanceSystem.Data;
 using AttendanceSystem.Repositories.Interfaces;
 using AttendanceSystem.Helpers.Mappings;
 using AttendanceSystem.Models.Common;
@@ -19,6 +21,7 @@ public class EmployeeService(
     IRoleRepository roleRepository,
     IPasswordHasher passwordHasher,
     IUnitOfWork unitOfWork,
+    ApplicationDbContext database,
     ILogger<EmployeeService> logger) : IEmployeeService
 {
     private const string DefaultPortalPassword = "Employee@123";
@@ -42,7 +45,7 @@ public class EmployeeService(
         try
         {
             pageNumber = Math.Max(1, pageNumber);
-            pageSize = Math.Clamp(pageSize, 1, 100);
+            pageSize = Math.Clamp(pageSize, 1, 500);
 
             var query = ApplyStandardIncludes(employeeRepository.Query())
                 .AsNoTracking()
@@ -228,6 +231,15 @@ public class EmployeeService(
             if (!portalResult.IsSuccess)
             {
                 return Result<EmployeeDto>.Failure(portalResult.Error!);
+            }
+
+            try
+            {
+                await WorkforceContinuity.EnsureAsync(database, DateTime.UtcNow, cancellationToken);
+            }
+            catch (Exception continuityEx)
+            {
+                logger.LogError(continuityEx, "Leave and shift setup failed for {EmployeeCode}", employee.EmployeeCode);
             }
 
             var created = await employeeRepository.GetWithDetailsAsync(employee.Id, cancellationToken);

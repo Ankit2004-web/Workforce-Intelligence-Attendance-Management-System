@@ -67,8 +67,8 @@ export function getDashboardRouteForRole(roleCode = getCurrentRoleCode()) {
 }
 
 export function canAccessNavModule(moduleId, roleCode = getCurrentRoleCode()) {
-  if (moduleId === NAV_MODULES.ADMINISTRATION && !isAdminRole(roleCode)) {
-    return false;
+  if (moduleId === NAV_MODULES.ADMINISTRATION) {
+    return roleCode === 'admin' || roleCode === 'hr' || roleCode === 'manager';
   }
 
   const allowed = ROLE_NAV_MODULES[roleCode] ?? ROLE_NAV_MODULES.employee;
@@ -100,7 +100,6 @@ function matchesPattern(pathname, pattern) {
 }
 
 const ADMIN_ROUTE_PATTERNS = [
-  /^\/users(\/.*)?$/,
   /^\/roles(\/.*)?$/,
   /^\/permissions(\/.*)?$/,
 ];

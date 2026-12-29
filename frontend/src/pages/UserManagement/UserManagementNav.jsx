@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { ROUTES } from '../../routes/routeConfig';
+import { isAdminRole } from '../../config/roleAccess';
 import { useTranslation } from '../../context/LanguageContext';
 
 const links = [
@@ -10,10 +11,11 @@ const links = [
 
 function UserManagementNav() {
   const { t } = useTranslation();
+  const visibleLinks = isAdminRole() ? links : links.filter((link) => link.to === ROUTES.USERS);
 
   return (
     <nav className="um-nav" aria-label="User management navigation">
-      {links.map((link) => (
+      {visibleLinks.map((link) => (
         <NavLink
           key={link.to}
           to={link.to}

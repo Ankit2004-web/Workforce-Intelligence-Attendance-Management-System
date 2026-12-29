@@ -67,6 +67,12 @@ export function invalidateEmployeeListCache() {
   employeeListRequest += 1;
 }
 
+export const EMPLOYEES_UPDATED_EVENT = 'wfm:employees-updated';
+
+export function notifyEmployeesUpdated() {
+  window.dispatchEvent(new CustomEvent(EMPLOYEES_UPDATED_EVENT));
+}
+
 export async function importEmployees(rows) {
   const response = await post('/api/employees/import', { rows });
   invalidateEmployeeListCache();
@@ -76,6 +82,7 @@ export async function importEmployees(rows) {
 export async function createEmployee(payload) {
   const response = await post('/api/employees', payload);
   invalidateEmployeeListCache();
+  notifyEmployeesUpdated();
   return mapEmployeeFromApi(unwrapResponse(response));
 }
 

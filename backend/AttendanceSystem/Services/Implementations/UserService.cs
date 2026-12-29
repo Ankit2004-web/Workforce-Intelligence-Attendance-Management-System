@@ -31,7 +31,7 @@ public class UserService(
         try
         {
             pageNumber = Math.Max(1, pageNumber);
-            pageSize = Math.Clamp(pageSize, 1, 100);
+            pageSize = Math.Clamp(pageSize, 1, 500);
 
             var query = userRepository.Query()
                 .AsNoTracking()

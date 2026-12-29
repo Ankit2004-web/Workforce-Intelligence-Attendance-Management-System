@@ -25,6 +25,13 @@ public sealed class RequirePermissionAttribute(string permission) : Attribute, I
             return;
         }
 
+        if (user.Roles.Any(static role => role.Equals("Manager", StringComparison.OrdinalIgnoreCase))
+            && Permission is "employees:create" or "employees:read" or "employees:update"
+                or "users:read" or "users:create" or "users:update")
+        {
+            return;
+        }
+
         if (!user.Permissions.Contains(Permission, StringComparer.OrdinalIgnoreCase))
         {
             context.Result = new ForbidResult();

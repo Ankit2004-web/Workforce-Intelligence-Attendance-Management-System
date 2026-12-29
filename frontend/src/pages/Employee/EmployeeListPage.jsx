@@ -7,7 +7,7 @@ import {
   getDepartmentColor,
   EMPLOYMENT_TYPE_KEYS,
 } from '../../constants/employeeConstants';
-import { fetchEmployees, importEmployees } from '../../services/employeeService';
+import { fetchEmployees, importEmployees, invalidateEmployeeListCache, EMPLOYEES_UPDATED_EVENT } from '../../services/employeeService';
 import { getErrorMessage } from '../../services/apiUtils';
 import { ROUTES } from '../../routes/routeConfig';
 import { useRoleAccess } from '../../hooks/useRoleAccess';
@@ -49,6 +49,7 @@ function EmployeeListPage() {
   const { isEmployee, roleCode } = useRoleAccess();
   const { t } = useTranslation();
   const [employees, setEmployees] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
@@ -68,8 +69,10 @@ function EmployeeListPage() {
     setLoading(true);
     setError('');
     try {
-      const result = await fetchEmployees(1, 100);
+      invalidateEmployeeListCache();
+      const result = await fetchEmployees(1, 200);
       setEmployees(result.items ?? []);
+      setTotalCount(result.totalCount ?? result.items?.length ?? 0);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load employees.'));
     } finally {
@@ -124,19 +127,15 @@ function EmployeeListPage() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const result = await fetchEmployees(1, 100);
-        if (!cancelled) setEmployees(result.items ?? []);
-      } catch (err) {
-        if (!cancelled) setError(getErrorMessage(err, 'Unable to load employees.'));
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+    const refresh = () => {
+      if (!cancelled) loadEmployees();
+    };
+    refresh();
+    window.addEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
+    };
   }, []);
 
   const handleImportFileChange = async (event) => {
@@ -233,6 +232,7 @@ function EmployeeListPage() {
     <div className="emp-page employee-list-page">
       <PageHeader
         title={t('employee.title')}
+        subtitle={t('employee.count', { count: totalCount })}
         actions={
           !isEmployee && (
             <div className="employee-list-page__actions">

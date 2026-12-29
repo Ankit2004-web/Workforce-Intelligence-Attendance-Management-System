@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KpiCard, DashboardExecutiveHeader } from '../../components';
 import { getAdminDashboardSummary, getAdminDashboardCharts } from '../../services/dashboardService';
+import { EMPLOYEES_UPDATED_EVENT } from '../../services/employeeService';
 import { getErrorMessage } from '../../services/apiUtils';
 import { useTranslation } from '../../context/LanguageContext';
 import { ROUTES } from '../../routes/routeConfig';
@@ -77,6 +78,7 @@ function AdminDashboardPage() {
   const [syncTick, setSyncTick] = useState(0);
 
   const [chartsLoading, setChartsLoading] = useState(false);
+  const [directoryVersion, setDirectoryVersion] = useState(0);
 
   useEffect(() => {
     if (!loadedAt) return undefined;
@@ -120,6 +122,12 @@ function AdminDashboardPage() {
     return () => {
       cancelled = true;
     };
+  }, [directoryVersion]);
+
+  useEffect(() => {
+    const refresh = () => setDirectoryVersion((value) => value + 1);
+    window.addEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(EMPLOYEES_UPDATED_EVENT, refresh);
   }, []);
 
   const lastSyncMinutes = useMemo(() => {
